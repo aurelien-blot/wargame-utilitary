@@ -75,8 +75,8 @@ function auditUnit(u,stats,examples,bookName){
  }
 }
 (async()=>{
- const source={profiles:0,sections:0,options:0,pricesMatched:0,errors:[]};
- const catalog=await synchronize(fetch,p=>console.log(`${p.done+1}/${p.total} ${p.name}`),{allowPartial:true,onRawBook:(raw,book)=>countSource(raw,book,source)});
+ const source={profiles:0,sections:0,options:0,pricesMatched:0,errors:[]}; const rawKeys=new Set(),unitKeys=new Set(),rawMeta=[];
+ const catalog=await synchronize(fetch,p=>console.log(`${p.done+1}/${p.total} ${p.name}`),{allowPartial:true,onRawBook:(raw,book)=>{countSource(raw,book,source);Object.keys(raw).forEach(k=>rawKeys.add(k));for(const u of raw.units)Object.keys(u).forEach(k=>unitKeys.add(k)); if(book.name==="Ogres")rawMeta.push(...raw.units.slice(0,2).map(u=>({name:u.name,rules:u.rules,upgrades:u.upgrades,disabled:u.disabledUpgradeSections})));}});
  const units=catalog.books.flatMap(b=>b.units),sections=units.flatMap(u=>u.sections);
  const unknown=sections.filter(s=>!s.supported),unpriced=sections.flatMap(s=>s.options).filter(o=>o.cost===null);
  const stats={direct:0,conditional:0,unreachable:0,boundedUnits:0,costMismatches:0},patterns={},gainTypes={},examples=[],bookCounts=[];
@@ -89,6 +89,6 @@ function auditUnit(u,stats,examples,bookName){
   }
   bookCounts.push({name:b.name,version:b.version,units:b.units.length,options:b.units.flatMap(u=>u.sections).reduce((n,s)=>n+s.options.length,0),alerts:b.alerts.length,direct:stats.direct-before.direct,conditional:stats.conditional-before.conditional,unreachable:stats.unreachable-before.unreachable});
  }
- console.log(JSON.stringify({books:catalog.books.length,expected:catalog.expected,emptyBooks:catalog.emptyBooks,failures:catalog.failures,profiles:units.length,sections:sections.length,options:sections.reduce((n,s)=>n+s.options.length,0),commonRules:catalog.commonRules.length,unknownSections:unknown.length,unpricedOptions:unpriced.length,alerts:catalog.books.reduce((n,b)=>n+b.alerts.length,0),source,stats,patterns,gainTypes,bookCounts,examples},null,2));
+ console.log("SCHEMA "+JSON.stringify({rawKeys:[...rawKeys],unitKeys:[...unitKeys],rawMeta,common:catalog.commonRules.map(r=>r.name),custom: [...new Set(catalog.books.flatMap(b=>b.rules.map(r=>r.name)))].sort()})); console.log(JSON.stringify({books:catalog.books.length,expected:catalog.expected,emptyBooks:catalog.emptyBooks,failures:catalog.failures,profiles:units.length,sections:sections.length,options:sections.reduce((n,s)=>n+s.options.length,0),commonRules:catalog.commonRules.length,unknownSections:unknown.length,unpricedOptions:unpriced.length,alerts:catalog.books.reduce((n,b)=>n+b.alerts.length,0),source,stats,patterns,gainTypes,bookCounts,examples},null,2));
  if(catalog.failures.length||unknown.length||unpriced.length||stats.costMismatches||stats.unreachable||source.errors.length)process.exitCode=2;
 })().catch(e=>{console.error(e.message,e.cause?.message??'');process.exitCode=1});

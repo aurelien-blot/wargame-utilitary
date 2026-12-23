@@ -26,6 +26,7 @@ jobs:
           curl --fail --location --silent --show-error 'https://cdn.prod.website-files.com/636c3b6dcdb4eb2dce722889/6b085057004897bcc2c380f7_AoFS%20-%20Core%20Rules%20v3.6.1.pdf' -o /tmp/opr-core.pdf
           sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
           pdftotext -layout /tmp/opr-core.pdf /tmp/opr-core.txt
-          grep -i -A 8 -B 2 'Force Org' /tmp/opr-core.txt
+          grep -i -A 18 -B 2 'Force Org' /tmp/opr-core.txt
 
       - run: node scripts/live-check.cjs
+

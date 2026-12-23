@@ -9,7 +9,7 @@ async function request(url,fetcher=fetch){
  if(!res.ok)throw Error('Army Forge : HTTP '+res.status);return res.json();
 }
 function resultArray(r){return Array.isArray(r)?r:r.books??r.armyBooks??r.results??r.data??r.items??null}
-async function synchronize(fetcher=fetch,onProgress=()=>{},{allowPartial=false}={}){
+async function synchronize(fetcher=fetch,onProgress=()=>{},{allowPartial=false,onRawBook=()=>{}}={}){
  const ids=new Map();
  for(let page=1;page<=100;page++){
   const q=new URLSearchParams({filters:'official',gameSystemSlug:SLUG,searchText:'',page:String(page),unitCount:'0',balanceValid:'false',customRules:'true',fans:'false',sortBy:'null'});
@@ -33,6 +33,7 @@ async function synchronize(fetcher=fetch,onProgress=()=>{},{allowPartial=false}=
   try{
    raw=await request(BASE+'army-books/'+encodeURIComponent(id)+'?gameSystem=5',fetcher);
    const book=normalizeBook(raw);
+   onRawBook(raw,book);
    books.push(book);
    if(book.empty)emptyBooks.push({id,name:book.name,version:book.version,reason:'Le tableau units du livre est vide dans la source.'});
   }catch(err){failures.push({id,name:item.name??id,error:err.message,sourceKeys:raw&&typeof raw==='object'?Object.keys(raw):[],unitsType:Array.isArray(raw?.units)?`array:${raw.units.length}`:typeof raw?.units,metadataKeys:Object.keys(item)})}

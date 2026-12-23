@@ -3,7 +3,21 @@ const {synchronize}=require('../backend.cjs');
 const F=require('../src/core.js');
 const increment=(map,key)=>{map[key]=(map[key]??0)+1};
 (async()=>{
- const catalog=await synchronize(fetch,p=>console.log(`${p.done+1}/${p.total} ${p.name}`),{allowPartial:true});
+ const rawExamples=[],unusualExamples=[];
+ const catalog=await synchronize(fetch,p=>console.log(`${p.done+1}/${p.total} ${p.name}`),{allowPartial:true,onRawBook:(raw,book)=>{
+  const describe=w=>Object.fromEntries(Object.entries(w).filter(([k,v])=>/name|id|label|count|range|attacks|type/i.test(k)&&['string','number','boolean'].includes(typeof v)));
+  for(const u of book.units){
+   const original=raw.units.find(r=>String(r.id??r.uid)===u.id);
+   for(const s of u.sections){
+    if(!s.supported&&unusualExamples.length<4)unusualExamples.push({book:book.name,unit:u.name,section:s.label,affects:s.affects,select:s.select,size:u.size,options:s.options.map(o=>({label:o.label,cost:o.cost,gainTypes:o.gains.map(g=>g.type)}))});
+    if(rawExamples.length>=20||s.variant!=='replace'||!s.options.length||s.options[0].cost===null||!s.supported)continue;
+    const result=F.compile(u,{[s.id]:{[s.options[0].id]:1}});
+    if(result.warnings.some(w=>w.startsWith('Remplacement à contrôler'))){
+     rawExamples.push({book:book.name,bookKeys:Object.keys(raw),unit:u.name,unitKeys:Object.keys(original??{}),targets:s.targets,baseWeapons:(original?.weapons??original?.loadout??[]).map(describe),baseItems:(original?.items??[]).map(describe),baseGenericFields:original&&describe(original),rawWeaponKeys:Object.keys(original?.weapons?.[0]??{}),customWeaponKeys:Object.keys(raw.customWeapons?.[0]??{})});
+    }
+   }
+  }
+ }});
  const units=catalog.books.flatMap(b=>b.units),sections=units.flatMap(u=>u.sections);
  const unknown=sections.filter(s=>!s.supported),unpriced=sections.flatMap(s=>s.options).filter(o=>o.cost===null);
  const patterns={},gainTypes={},warnings={},examples=[],bookCounts=[];
@@ -28,6 +42,6 @@ const increment=(map,key)=>{map[key]=(map[key]??0)+1};
    }
   }
  }
- console.log(JSON.stringify({books:catalog.books.length,expected:catalog.expected,emptyBooks:catalog.emptyBooks,failures:catalog.failures,profiles:units.length,sections:sections.length,options:sections.reduce((n,s)=>n+s.options.length,0),commonRules:catalog.commonRules.length,unknownSections:unknown.length,unpricedOptions:unpriced.length,alerts:catalog.books.reduce((n,b)=>n+b.alerts.length,0),tested,priceMismatches,patterns,gainTypes,warnings,bookCounts,examples},null,2));
+ console.log(JSON.stringify({books:catalog.books.length,expected:catalog.expected,emptyBooks:catalog.emptyBooks,failures:catalog.failures,profiles:units.length,sections:sections.length,options:sections.reduce((n,s)=>n+s.options.length,0),commonRules:catalog.commonRules.length,unknownSections:unknown.length,unpricedOptions:unpriced.length,alerts:catalog.books.reduce((n,b)=>n+b.alerts.length,0),tested,priceMismatches,patterns,gainTypes,warnings,bookCounts,examples,rawExamples,unusualExamples},null,2));
  if(catalog.failures.length||unknown.length||unpriced.length||priceMismatches||Object.keys(warnings).length)process.exitCode=2;
 })().catch(e=>{console.error(e.message,e.cause?.message??'');process.exitCode=1});

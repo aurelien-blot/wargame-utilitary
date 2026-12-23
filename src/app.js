@@ -25,7 +25,7 @@ function showModal(content,mode=''){modalMode=mode;$('dialog').innerHTML=content
 function hideModal(){modalMode='';$('modal').hidden=true}
 function modalFooter(primary,action){return `<div class="footer"><button class="outline" data-action="close">Annuler</button><button class="primary" data-action="${action}">${primary}</button></div>`}
 function confirmDialog(title,body,action){showModal(`<h2>${esc(title)}</h2><p>${esc(body)}</p>${modalFooter('Confirmer',action)}`)}
-function sourceText(){const c=state.catalog;return busy?'Téléchargement des armées…':c.books.length?`${c.books.length} livres · ${c.books.reduce((n,b)=>n+b.units.length,0)} profils · ${c.updatedAt?'MAJ '+new Date(c.updatedAt).toLocaleDateString('fr-CA'):'import local'}`:'Catalogue local vide'}
+function sourceText(){const c=state.catalog;return busy?'Téléchargement des armées…':c.books.length?`${c.books.filter(b=>b.units.length).length}/${c.expected??c.books.length} factions jouables · ${c.books.reduce((n,b)=>n+b.units.length,0)} profils · ${c.updatedAt?'MAJ '+new Date(c.updatedAt).toLocaleDateString('fr-CA'):'import local'}`:'Catalogue local vide'}
 function renderSidebar(){
  $('source').textContent=sourceText();
  document.querySelector('[data-action="sync"]').disabled=busy;
@@ -76,7 +76,7 @@ function factionModal(){
  const a=army(),choices=[...a.books,...state.catalog.books.filter(b=>!a.books.some(old=>bookKey(old)===bookKey(b)))].sort((x,y)=>tr(x.name).localeCompare(tr(y.name)));
  const existing=new Set(a.books.map(bookKey));
  if(!choices.length){showModal(`<h2>Choisir tes factions</h2><p>Le catalogue est vide. Télécharge les livres officiels, ou importe un fichier JSON.</p><div class="footer"><button class="outline" data-action="close">Fermer</button><button class="primary" data-action="sync">Télécharger</button></div>`);return}
- showModal(`<h2>Choisir tes factions</h2><p class="muted">Tu peux combiner plusieurs armées. Une faction utilisée ne peut pas être retirée tant que ses unités sont dans la liste.</p><div class="faction-grid">${choices.map(b=>`<label><input type="checkbox" data-book-choice="${attr(bookKey(b))}" ${existing.has(bookKey(b))?'checked':''} ${a.units.some(u=>u.bookId===b.id&&u.bookVersion===b.version)?'disabled':''}><div><strong title="${attr(b.name)}">${esc(tr(b.name))}</strong><small>${b.units.length} profils · ${esc(b.version)}</small></div></label>`).join('')}</div>${modalFooter('Valider mes factions','save-factions')}`,'factions');
+ showModal(`<h2>Choisir tes factions</h2><p class="muted">Tu peux combiner plusieurs armées. Une faction utilisée ne peut pas être retirée tant que ses unités sont dans la liste.</p><div class="faction-grid">${choices.map(b=>`<label><input type="checkbox" data-book-choice="${attr(bookKey(b))}" ${existing.has(bookKey(b))?'checked':''} ${(!b.units.length&&!existing.has(bookKey(b)))||a.units.some(u=>u.bookId===b.id&&u.bookVersion===b.version)?'disabled':''}><div><strong title="${attr(b.name)}">${esc(tr(b.name))}</strong><small>${b.units.length?`${b.units.length} profils · ${esc(b.version)}`:'Pas encore de profils dans Army Forge'}</small></div></label>`).join('')}</div>${modalFooter('Valider mes factions','save-factions')}`,'factions');
 }
 function download(name,obj){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const href=URL.createObjectURL(blob);const link=document.createElement('a');link.href=href;link.download=name.replace(/[<>:"/\\|?*]/g,'_')+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(href),1000)}
 function makePrint(a,format){

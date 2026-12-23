@@ -1,18 +1,18 @@
 /* Modèle indépendant du catalogue. Pas de données OPR intégrées au dépôt. */
 (function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.Forge=api})(globalThis,function(){
 "use strict";
-const arr=x=>Array.isArray(x)?x:[], asId=x=>String(x?.uid??x?.id??x??''), number=x=>x!==null&&x!==undefined&&x!==''&&Number.isFinite(Number(x))?Number(x):null;
+const arr=x=>Array.isArray(x)?x:[], asId=x=>String(typeof x==='object'&&x!==null?(x.uid??x.id??''):(x??'')), number=x=>x!==null&&x!==undefined&&x!==''&&Number.isFinite(Number(x))?Number(x):null;
 const uid=()=>globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+Math.random().toString(36).slice(2);
 const clone=x=>JSON.parse(JSON.stringify(x));
 const ruleName=r=>typeof r==='string'?r:(r?.label??(r?.rating!=null?`${r.name}(${r.rating})`:r?.name??''));
 const weapon=w=>({id:asId(w),name:String(w.name??w.label??'?'),count:number(w.count)??1,range:w.range??0,attacks:w.attacks??'?',rules:arr(w.specialRules??w.rules).map(ruleName),originalCount:number(w.originalCount)??number(w.count)??1});
 const gain=g=>({type:g.type??(g.attacks!=null?'ArmyBookWeapon':'ArmyBookRule'),name:g.name??g.label??'?',label:g.label??ruleName(g),count:number(g.count)??1,weapon:g.type==='ArmyBookWeapon'||g.attacks!=null?weapon(g):null,content:arr(g.content).map(gain),bases:g.bases??null});
 function normalizeBook(raw){
- if(!raw||!Array.isArray(raw.units)||!raw.units.length)throw Error('Livre sans unités.');
+ if(!raw||!Array.isArray(raw.units))throw Error('Structure de livre invalide : tableau units absent.');
  if(raw.gameSystemId!=null&&Number(raw.gameSystemId)!==5||raw.gameSystemSlug&&raw.gameSystemSlug!=='age-of-fantasy-skirmish')throw Error('Ce livre ne concerne pas Skirmish.');
  const id=asId(raw);if(!id)throw Error('Identifiant de livre absent.');
  const packages=new Map(arr(raw.upgradePackages).map(p=>[asId(p),p]));
- const alerts=[];
+ const alerts=raw.units.length?[]:['Ce livre officiel ne contient actuellement aucun profil dans le catalogue source.'];
  const units=raw.units.map(u=>{
   const unitId=String(u.id??u.uid??'');const base=number(u.cost);
   if(!unitId||base===null||number(u.size)===null||number(u.quality)===null||number(u.defense)===null)throw Error('Profil incomplet : '+(u.name??unitId));
@@ -34,7 +34,7 @@ function normalizeBook(raw){
   }
   return {id:unitId,name:String(u.name),base,size:Number(u.size),quality:Number(u.quality),defense:Number(u.defense),weapons:arr(u.weapons??u.loadout).map(weapon),items:arr(u.items).map(gain),rules:arr(u.rules).map(ruleName),sections,bases:u.bases??null,valid:u.valid!==false&&!u.hasBalanceInvalid};
  });
- return {id,name:String(raw.name??raw.factionName??id),version:String(raw.versionString??raw.version??'non indiquée'),importedAt:new Date().toISOString(),official:raw.official===true,source:'Army Forge',units,alerts,spells:arr(raw.spells).map(s=>({name:s.name,threshold:s.threshold??s.cost??null,effect:s.effect??s.description??''})),rules:[...arr(raw.specialRules),...arr(raw.customRules)].map(r=>({name:r.name,description:r.description??'',alias:r.originalName??null}))};
+ return {id,name:String(raw.name??raw.factionName??id),version:String(raw.versionString??raw.version??'non indiquée'),importedAt:new Date().toISOString(),official:raw.official===true,source:'Army Forge',units,empty:units.length===0,alerts,spells:arr(raw.spells).map(s=>({name:s.name,threshold:s.threshold??s.cost??null,effect:s.effect??s.description??''})),rules:[...arr(raw.specialRules),...arr(raw.customRules)].map(r=>({name:r.name,description:r.description??'',alias:r.originalName??null}))};
 }
 const normalized=s=>String(s).toLowerCase().trim().replace(/^\d+\s*x\s*/,'').replace(/[^a-z0-9 ]/g,'');
 function forms(s){const n=normalized(s);return new Set([n,n.replace(/s$/,''),n.replace(/es$/,''),n.replace(/ies$/,'y'),n.replace(/ves$/,'f')])}

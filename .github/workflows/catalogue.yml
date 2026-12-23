@@ -20,4 +20,3 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/live-check.cjs
-

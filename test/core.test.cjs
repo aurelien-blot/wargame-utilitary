@@ -50,3 +50,9 @@ test('le lexique préserve les valeurs chiffrées et collecte les descriptions e
  const fr=require('../src/fr.js');assert.equal(fr.translate('Tough(9)'), 'Résistance(9)');assert.equal(fr.translate('Ferocious'),'Féroce');assert.equal(fr.translate('Iron Guard'),'Garde de fer');assert.ok(fr.known('Tough(9)'));assert.ok(!fr.known('Unknown spell text'));
  const b=F.normalizeBook({...fixture(),spells:[{name:'Test Spell',threshold:2,effect:'One test effect'}],specialRules:[{name:'Test Rule',description:'One test description'}]});const all=fr.collect({books:[b],commonRules:[]});assert.ok(all.includes('One test effect'));assert.ok(all.includes('One test description'));assert.ok(all.includes('Spear'));
 });
+
+test('une monture ajoute sa Résistance et une armure améliore la Défense sans compter deux fois',()=>{
+ const raw={uid:'mount-test',gameSystemId:5,name:'Fictif',units:[{id:'h',name:'Chef fictif',size:1,cost:60,quality:4,defense:5,rules:['Hero','Tough(9)'],weapons:[],items:[],upgrades:['pack']}],upgradePackages:[{id:'pack',sections:[{id:'m',variant:'upgrade',label:'Monture',options:[{id:'mount',label:'Monture fictive',cost:40,gains:[{type:'ArmyBookItem',name:'Monture fictive',content:[{type:'ArmyBookRule',name:'Tough',rating:9},{type:'ArmyBookRule',name:'Defense',rating:3}]}]}]}]}]};
+ const b=F.normalizeBook(raw),u=b.units[0];let p=F.compile(u,{m:{mount:1}});assert.equal(p.cost,100);assert.equal(p.defense,3);assert.equal(p.toughness,18);assert.equal(p.totalTough,18);assert.ok(p.rules.includes('Tough(18)'));assert.ok(!p.rules.includes('Tough(9)'));
+ p=F.compile(u,{});assert.equal(p.defense,5);assert.equal(p.toughness,9);
+});

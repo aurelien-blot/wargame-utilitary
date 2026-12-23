@@ -9,7 +9,7 @@ const baseRule=r=>String(r??'').replace(/\s*\([^)]*\)\s*$/,'').trim().toLowerCas
 const hasRule=(rules,name)=>arr(rules).some(r=>baseRule(r)===name.toLowerCase());
 function toughness(rules){const values=arr(rules).map(r=>String(r).match(/^Tough\s*\(\s*(\d+)\s*\)/i)).filter(Boolean).map(m=>Number(m[1]));return values.length?Math.max(...values):1}
 const weapon=w=>({id:asId(w),weaponId:w.weaponId??null,name:String(w.name??w.label??'?'),genericName:w.genericName??null,count:number(w.count)??1,range:w.range??0,attacks:w.attacks??'?',attacksMultiplier:w.attacksMultiplier??null,rules:arr(w.specialRules??w.rules).map(ruleName),originalCount:number(w.originalCount)??number(w.count)??1});
-const gain=g=>({type:g.type??(g.attacks!=null?'ArmyBookWeapon':'ArmyBookRule'),name:g.name??g.label??'?',label:g.label??ruleName(g),count:number(g.count)??1,weapon:g.type==='ArmyBookWeapon'||g.attacks!=null?weapon(g):null,content:arr(g.content).map(gain),bases:g.bases??null});
+const gain=g=>({type:g.type??(g.attacks!=null?'ArmyBookWeapon':'ArmyBookRule'),name:g.name??g.label??'?',label:g.label??ruleName(g),rating:number(g.rating),count:number(g.count)??1,weapon:g.type==='ArmyBookWeapon'||g.attacks!=null?weapon(g):null,content:arr(g.content).map(gain),bases:g.bases??null});
 function normalizeBook(raw){
  if(!raw||!Array.isArray(raw.units))throw Error('Structure de livre invalide : tableau units absent.');
  if(raw.gameSystemId!=null&&Number(raw.gameSystemId)!==5||raw.gameSystemSlug&&raw.gameSystemSlug!=='age-of-fantasy-skirmish')throw Error('Ce livre ne concerne pas Skirmish.');
@@ -77,9 +77,12 @@ function availableQuantity(section,unit,option,selections={}){
 }
 function compile(unit,selections={}){
  let cost=unit.base;const weapons=clone(unit.weapons),items=clone(unit.items),rules=[...unit.rules],picks=[],warnings=[];
+ const directEffects=[],baseTough=toughness(unit.rules);
+ const modelStats=Array.from({length:unit.size},()=>({quality:unit.quality,defense:unit.defense,toughness:baseTough,hasTough:hasRule(unit.rules,'Tough')}));
  if(!unit.valid)warnings.push('Profil signalé non valide dans le catalogue.');
  function addWeapon(w,n){const count=w.count*n;const found=weapons.find(x=>x.name===w.name&&x.range===w.range&&x.attacks===w.attacks&&JSON.stringify(x.rules)===JSON.stringify(w.rules));if(found)found.count+=count;else weapons.push({...clone(w),count})}
- function addGain(g,n){if(g.weapon)addWeapon(g.weapon,n);else if(g.type==='ArmyBookItem'){items.push({...clone(g),count:g.count*n});for(const c of g.content){if(c.weapon)addWeapon(c.weapon,n*g.count);else if(c.type==='ArmyBookRule')rules.push(c.label)}}else if(g.type==='ArmyBookRule')rules.push(g.label);else warnings.push('Effet non reconnu : '+g.type+' — '+g.label)}
+ function itemWeapons(g,n){for(const c of g.content??[]){if(c.weapon)addWeapon(c.weapon,n);else if(c.type==='ArmyBookItem')itemWeapons(c,n*c.count)}}
+ function addGain(g,n){if(g.weapon)addWeapon(g.weapon,n);else if(g.type==='ArmyBookItem'){items.push({...clone(g),count:g.count*n,selected:true});itemWeapons(g,n*g.count)}else if(g.type==='ArmyBookRule')directEffects.push({g,n});else warnings.push('Effet non reconnu : '+g.type+' - '+g.label)}
  const pending=[];
  for(const s of unit.sections){const chosen=selections[s.id]??{};const qsum=Object.values(chosen).reduce((a,b)=>a+Number(b),0);if(qsum>maxForSection(s,unit)){warnings.push('Limite dépassée : '+s.label);continue}
   for(const o of s.options){const qty=Number(chosen[o.id]??0);if(!qty)continue;
@@ -117,7 +120,32 @@ function compile(unit,selections={}){
  }
  for(const {s,o} of remaining)warnings.push('Équipement préalable indisponible : '+s.targets.join(' / ')+' ('+o.label+')');
  for(const key of Object.keys(selections))if(!unit.sections.some(s=>s.id===key))warnings.push('Groupe devenu indisponible : '+key);
- return {cost,size:unit.size,quality:unit.quality,defense:unit.defense,weapons:weapons.filter(w=>w.count>0),items:items.filter(i=>i.count>0),rules:[...new Set(rules.filter(Boolean))],picks,warnings,toughness:toughness(rules),hero:hasRule(rules,'Hero')||hasRule(rules,'Unique Hero')};
+ const activeItems=items.filter(i=>i.count>0);
+ function statEffect(g,n,baseItem=false){
+  const name=baseRule(g.name??g.label),value=number(g.rating)??number(String(g.label??'').match(/\(([+\-]?\d+)\)/)?.[1]);
+  // Le profil brut contient déjà son équipement de base. Ne pas doubler un bonus
+  // Tough déjà présent sur le profil ; Defense(X) est une valeur d'armure.
+  if(name==='defense'&&value!==null&&value>=2&&value<=6){
+   for(const m of modelStats.slice(0,Math.min(n,unit.size)))m.defense=Math.min(m.defense,value);
+   return;
+  }
+  if(name==='tough'&&value!==null&&value>0){
+   if(baseItem&&unit.rules.some(r=>baseRule(r)==='tough'&&toughness([r])===value))return;
+   for(const m of modelStats.slice(0,Math.min(n,unit.size))){m.toughness=(m.hasTough?m.toughness:0)+value;m.hasTough=true}
+   return;
+  }
+  rules.push(g.label);
+ }
+ function itemEffects(g,n,baseItem){for(const c of g.content??[]){if(c.type==='ArmyBookRule')statEffect(c,n,baseItem);else if(c.type==='ArmyBookItem')itemEffects(c,n*c.count,baseItem)}}
+ for(const i of activeItems)itemEffects(i,i.count,!i.selected);
+ for(const {g,n} of directEffects)statEffect(g,n);
+ const values=[...new Set(modelStats.map(m=>m.toughness))],defenses=[...new Set(modelStats.map(m=>m.defense))];
+ // Les améliorations partielles peuvent produire des profils mixtes ; préserver
+ // le détail par figurine plutôt que présenter une seule valeur trompeuse.
+ if(values.length>1||defenses.length>1)warnings.push('Caractéristiques mixtes : vérifier la répartition des améliorations par figurine.');
+ const finalRules=rules.filter(r=>baseRule(r)!=='tough');
+ if(values.length===1&&modelStats.some(m=>m.hasTough))finalRules.push('Tough('+values[0]+')');
+ return {cost,size:unit.size,quality:unit.quality,defense:Math.min(...defenses),defenseValues:defenses,weapons:weapons.filter(w=>w.count>0),items:activeItems,rules:[...new Set(finalRules.filter(Boolean))],picks,warnings,toughness:Math.max(...values),toughnessValues:values,modelStats,totalTough:modelStats.reduce((sum,m)=>sum+m.toughness,0),hero:hasRule(finalRules,'Hero')||hasRule(finalRules,'Unique Hero')};
 }
 const newArmy=(name='Nouvelle armée',budget=300)=>({id:uid(),name,budget,player:'',books:[],units:[],forceOrg:true,monsters:false,createdAt:new Date().toISOString()});
 const addUnit=(army,book,unit)=>{if(!army.books.some(b=>b.id===book.id&&b.version===book.version))army.books.push(clone(book));const entry={id:uid(),bookId:book.id,bookVersion:book.version,unitId:unit.id,alias:'',selections:{}};army.units.push(entry);return entry};
@@ -127,7 +155,7 @@ const getUnit=(army,entry)=>{const book=army.books.find(b=>b.id===entry.bookId&&
 const FORCE_ORG={version:'3.6.1',heroStep:300,copyStep:300,maxUnitShare:.35,unitStep:60,toughStep:30,toughPerStep:3};
 function validateArmy(army,entries,total,models){
  const budget=Number(army.budget)||0,enabled=army.forceOrg!==false,monsters=army.monsters===true;
- const heroes=entries.filter(e=>e.profile?.hero).length,totalTough=entries.reduce((n,e)=>n+(e.profile?e.profile.toughness*e.profile.size:0),0);
+ const heroes=entries.filter(e=>e.profile?.hero).length,totalTough=entries.reduce((n,e)=>n+(e.profile?.totalTough??0),0);
  const limits={heroes:Math.floor(budget/FORCE_ORG.heroStep),copies:1+Math.floor(budget/FORCE_ORG.copyStep),unitPoints:Math.floor(budget*35/100),units:Math.floor(budget/FORCE_ORG.unitStep),tough:FORCE_ORG.toughPerStep*Math.floor(budget/FORCE_ORG.toughStep)};
  const issues=[],push=(code,message,extra={})=>issues.push({code,message,...extra});
  if(total>budget)push('budget',`Budget dépassé de ${total-budget} pts (${total}/${budget}).`);

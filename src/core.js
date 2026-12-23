@@ -7,6 +7,25 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const ruleName=r=>typeof r==='string'?r:(r?.label??(r?.rating!=null?`${r.name}(${r.rating})`:r?.name??''));
 const baseRule=r=>String(r??'').replace(/\s*\([^)]*\)\s*$/,'').trim().toLowerCase();
 const hasRule=(rules,name)=>arr(rules).some(r=>baseRule(r)===name.toLowerCase());
+// Les visuels restent hébergés par leur éditeur. Ne conserver que les références
+// publiques de produits, jamais des chemins locaux ou des URL arbitraires.
+const IMAGE_ORIGIN='https://army-forge.opr-cdn.com';
+function safeImageURL(value){
+ if(typeof value!=='string'||!value.trim())return null;
+ try{
+  const url=new URL(value,IMAGE_ORIGIN+'/');
+  if(url.origin!==IMAGE_ORIGIN||url.username||url.password||url.search||url.hash||!/^\/army-books\/unitProduct\/[a-z0-9_-]+\/[a-z0-9_-]+\.(?:png|jpe?g|webp|gif|avif)$/i.test(url.pathname))return null;
+  return url.href;
+ }catch{return null}
+}
+function normalizeProduct(p){
+ const images=[...new Set(arr(p?.imageUrls).map(safeImageURL).filter(Boolean))],avatar=safeImageURL(p?.avatarImageUrl);
+ return {thumbnail:avatar??images[0]??null,images:images.length?images:avatar?[avatar]:[]};
+}
+function lookupRule(rule,book,common=[]){
+ const base=baseRule(rule),search=defs=>arr(defs).find(d=>typeof d.description==='string'&&d.description.trim()&&[d.name,d.alias].some(n=>n&&baseRule(n)===base));
+ return search(book?.rules)??search(common)??null;
+}
 function toughness(rules){const values=arr(rules).map(r=>String(r).match(/^Tough\s*\(\s*(\d+)\s*\)/i)).filter(Boolean).map(m=>Number(m[1]));return values.length?Math.max(...values):1}
 const weapon=w=>({id:asId(w),weaponId:w.weaponId??null,name:String(w.name??w.label??'?'),genericName:w.genericName??null,count:number(w.count)??1,range:w.range??0,attacks:w.attacks??'?',attacksMultiplier:w.attacksMultiplier??null,rules:arr(w.specialRules??w.rules).map(ruleName),originalCount:number(w.originalCount)??number(w.count)??1});
 const gain=g=>({type:g.type??(g.attacks!=null?'ArmyBookWeapon':'ArmyBookRule'),name:g.name??g.label??'?',label:g.label??ruleName(g),rating:number(g.rating),count:number(g.count)??1,weapon:g.type==='ArmyBookWeapon'||g.attacks!=null?weapon(g):null,content:arr(g.content).map(gain),bases:g.bases??null});
@@ -35,7 +54,7 @@ function normalizeBook(raw){
     })});
    }
   }
-  return {id:unitId,name:String(u.name),genericName:u.genericName??null,base,size:Number(u.size),quality:Number(u.quality),defense:Number(u.defense),weapons:arr(u.weapons??u.loadout).map(weapon),items:arr(u.items).map(gain),rules:arr(u.rules).map(ruleName),sections,bases:u.bases??null,valid:u.valid!==false&&!u.hasBalanceInvalid};
+  return {id:unitId,name:String(u.name),genericName:u.genericName??null,base,size:Number(u.size),quality:Number(u.quality),defense:Number(u.defense),weapons:arr(u.weapons??u.loadout).map(weapon),items:arr(u.items).map(gain),rules:arr(u.rules).map(ruleName),sections,bases:u.bases??null,valid:u.valid!==false&&!u.hasBalanceInvalid,visuals:normalizeProduct(u.product)};
  });
  return {id,name:String(raw.name??raw.factionName??id),version:String(raw.versionString??raw.version??'non indiquée'),importedAt:new Date().toISOString(),official:raw.official===true,source:'Army Forge',units,empty:units.length===0,alerts,spells:arr(raw.spells).map(s=>({name:s.name,threshold:s.threshold??null,effect:typeof s.effectSkirmish==='string'&&s.effectSkirmish.trim()?s.effectSkirmish:s.effect??s.description??''})),rules:[...arr(raw.specialRules),...arr(raw.customRules)].map(r=>({name:r.name,description:r.description??'',alias:r.originalName??null}))};
 }
@@ -184,5 +203,5 @@ function summarize(army){
  const total=entries.reduce((s,x)=>s+(x.profile?.cost??0),0),models=entries.reduce((s,x)=>s+(x.profile?.size??0),0);
  return {entries,total,models,warnings:entries.flatMap(x=>x.profile?.warnings??['Profil manquant']),validation:validateArmy(army,entries,total,models)};
 }
-return {normalizeBook,compile,newArmy,addUnit,getUnit,summarize,changeSelection,candidateSelection,selectionLimit,availableQuantity,maxForSection,uid,clone,matchTarget,ruleName,baseRule,hasRule,toughness,validateArmy,FORCE_ORG};
+return {normalizeBook,compile,newArmy,addUnit,getUnit,summarize,changeSelection,candidateSelection,selectionLimit,availableQuantity,maxForSection,uid,clone,matchTarget,ruleName,baseRule,hasRule,toughness,validateArmy,FORCE_ORG,safeImageURL,normalizeProduct,lookupRule,IMAGE_ORIGIN};
 });

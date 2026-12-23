@@ -1,26 +1,28 @@
-name: Vérifier les références de visuels
+name: Vérification de l'interface web
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/images.yml']
-  workflow_dispatch:
+    paths:
+      - 'src/**'
+      - 'backend.cjs'
+      - 'server.cjs'
+      - 'scripts/ui-check.cjs'
+      - '.github/workflows/images.yml'
 permissions:
   contents: read
 jobs:
-  inspect:
+  navigateur:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Lire les métadonnées publiques des profils
+      - name: Tester l'interface, les capacités et les visuels
         shell: bash
         run: |
-          node --input-type=module <<'JS'
-          const base='https://army-forge.onepagerules.com';
-          const book=await fetch(base+'/api/army-books/AQSDPFVL1DiNNnSU?gameSystem=5').then(r=>r.json());
-          console.log('PRODUCTS',JSON.stringify(book.units.map(u=>({name:u.name,product:u.product,productType:typeof u.product})).slice(0,12)));
-          const html=await fetch(base+'/army-info/age-of-fantasy-skirmish/AQSDPFVL1DiNNnSU?armyName=Orcs').then(r=>r.text());
-          console.log('IMG_TAGS',JSON.stringify([...html.matchAll(/<img[^>]*>/gi)].slice(0,15).map(m=>m[0].slice(0,500))));
-          console.log('SCRIPT_TAGS',JSON.stringify([...html.matchAll(/<script[^>]*src="([^"]+)"/gi)].map(m=>m[1]).slice(0,12)));
-          JS
+          npm install --prefix "$RUNNER_TEMP/ui-test" --no-audit --no-fund playwright
+          "$RUNNER_TEMP/ui-test/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/ui-test/node_modules" node scripts/ui-check.cjs

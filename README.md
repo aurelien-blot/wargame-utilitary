@@ -7,9 +7,28 @@ Outil familial indépendant en français pour créer des listes **Age of Fantasy
 1. Ouvrir [Actions → Windows portable](https://github.com/aurelien-blot/wargame-utilitary/actions/workflows/windows.yml).
 2. Télécharger l'artefact **Wargame-Utilitary-Portable** de la dernière exécution réussie (connexion GitHub nécessaire).
 3. Décompresser le ZIP puis lancer le fichier `Wargame-Utilitary-Portable.exe`. Aucun installateur ni Node.js nécessaire. Il ouvre une application locale dans le navigateur par défaut (127.0.0.1). Laisser la console ouverte pendant l'utilisation. Windows peut signaler le fichier non signé.
-4. Cliquer sur **Mettre à jour les armées** pour télécharger les livres officiels Skirmish accessibles. Internet est nécessaire uniquement pour la synchronisation. Les livres et listes restent ensuite sur le PC.
+4. Cliquer sur **Mettre à jour les armées** pour télécharger les livres officiels Skirmish accessibles, avec les références de visuels. Internet est nécessaire pour la synchronisation et le premier chargement des photos. Les livres, listes et visuels déjà chargés dans le mode web restent ensuite sur le PC.
+
+## Démarrer depuis Git avec mise à jour automatique
+
+Installer Git et Node.js 22 ou ultérieur sur Windows, puis cloner une seule fois le dépôt :
+
+```powershell
+git clone https://github.com/aurelien-blot/wargame-utilitary.git
+cd wargame-utilitary
+.\Lancer.cmd
+```
+
+Ensuite, double-cliquer sur `Lancer.cmd` ou exécuter `npm start` depuis le dépôt. Le lanceur exécute **`git pull --ff-only`** avant de démarrer le serveur et d'ouvrir le navigateur. Si la connexion est indisponible, que Git n'est pas installé ou que des changements locaux empêchent le pull, il affiche un avertissement et démarre la version déjà présente sans écraser les fichiers. Aucun `npm install` n'est nécessaire pour ce mode. `npm run local` permet volontairement de démarrer sans mise à jour. Un ZIP portable seul n'est pas un clone Git et ne peut donc pas se mettre à jour avec `git pull`.
 
 ## Utilisation
+
+### Nouveautés v0.4
+
+- Les vignettes sont associées aux identifiants de profils par le champ produit fourni par Army Forge ; cliquer dessus ouvre la galerie des vues disponibles. Les visuels de la figurine peuvent différer de l'équipement choisi. Aucune photo n'est inventée pour les profils qui n'en publient pas.
+- Le mode web charge à la demande les images publiques du CDN One Page Rules, les conserve dans le cache local `images` et les réutilise hors ligne. Aucune image n'est distribuée dans le dépôt ou le portable. Le mode Electron utilise directement les références publiques.
+- Survoler, cliquer ou sélectionner une capacité au clavier affiche sa définition de règle. Une définition propre au livre est prioritaire sur le lexique général. Les traductions enregistrées sont utilisées ; faute de traduction, le texte source est affiché avec un avertissement.
+- Le dialogue PDF propose d'inclure les vignettes lorsqu'elles sont disponibles ; décocher cette option pour une impression économique. Les images restent la propriété de leurs auteurs.
 
 ### Nouveautés v0.3
 
@@ -38,15 +57,14 @@ Outil familial indépendant en français pour créer des listes **Age of Fantasy
 
 ## Développement
 
-Node.js 26+ pour le portable autonome, Node.js 22+ pour les tests et Electron :
+Node.js 26+ pour le portable autonome, Node.js 22+ pour le serveur web et les tests :
 
 ```powershell
-npm install
 npm test
 npm start
 npm run portable
 ```
 
-Alternative locale sans Electron : `node server.cjs`, puis ouvrir http://127.0.0.1:38471 dans le navigateur. Sous Windows, `Lancer.cmd` effectue ces étapes. Le mode navigateur et le portable autonome utilisent la boîte de dialogue d'impression pour le PDF (choisir Enregistrer au format PDF). Le dossier de stockage est distinct de celui d'Electron. La variante Electron avec enregistrement PDF direct peut être construite avec `npm run portable:electron`.
+Alternative locale sans mise à jour : `node server.cjs --open`. Le mode navigateur et le portable autonome utilisent la boîte de dialogue d'impression pour le PDF (choisir Enregistrer au format PDF). Le dossier de stockage est distinct de celui d'Electron. Pour la variante Electron, installer les dépendances avec `npm install`, puis `npm run desktop` ou `npm run portable:electron`.
 
 La suite de tests utilise uniquement des exemples fictifs. Le diagnostic facultatif `node scripts/live-check.cjs` contacte Army Forge et affiche les nombres de livres, de profils et de configurations non interprétées sans sauvegarder de catalogue.

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://army-forge.opr-cdn.com; connect-src 'self'">
 <title>Wargame Utilitary</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,6 +12,7 @@
 <main id="main"></main></div>
 <div id="modal" class="overlay" hidden><div id="dialog" class="dialog"></div></div>
 <div id="toast" class="toast" role="status" hidden></div>
+<div id="ability-tooltip" class="ability-tooltip" role="tooltip" hidden><strong id="ability-tooltip-title"></strong><p id="ability-tooltip-description"></p><small id="ability-tooltip-note"></small></div>
 <div id="print-area"></div>
 <input type="file" id="file" accept=".json,application/json" hidden multiple>
 <script src="core.js"></script><script src="fr.js"></script><script src="app.js"></script>

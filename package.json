@@ -1,10 +1,11 @@
 {
  "name": "wargame-utilitary",
- "version": "0.3.2",
+ "version": "0.4.0",
  "description": "Créateur de listes d'escarmouche indépendant, en français",
  "main": "main.cjs",
  "scripts": {
-   "start": "electron .",
+   "start": "node scripts/start.cjs",
+   "desktop": "electron .",
    "test": "node --test",
    "portable": "node scripts/build-portable.cjs",
    "portable:electron": "electron-builder --win portable",

@@ -1,0 +1,43 @@
+'use strict';
+// Test de bout en bout sur données fictives, sans copier de visuels OPR.
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),{spawn}=require('node:child_process');
+const F=require('../src/core.js');
+(async()=>{
+ const root=path.resolve(__dirname,'..'),dir=await fs.mkdtemp(path.join(os.tmpdir(),'wargame-ui-'));
+ const raw={uid:'fiction',gameSystemId:5,name:'Faction de test',versionString:'1',units:[{id:'u',name:'Guerrier de test',size:1,cost:40,quality:4,defense:5,rules:[{name:'Scout'},{name:'Tough',rating:3}],weapons:[{name:'Sword',attacks:2,rules:[{name:'AP',rating:1}]}],items:[],upgrades:['p'],product:{avatarImageUrl:'army-books/unitProduct/fiction/portrait.png',imageUrls:['army-books/unitProduct/fiction/view-1.png','army-books/unitProduct/fiction/view-2.png']}}],upgradePackages:[{id:'p',sections:[{id:'s',variant:'upgrade',label:'Equipement de test',options:[{id:'a',label:'Option fictive',cost:5,gains:[{type:'ArmyBookRule',name:'Scout'}]}]}]}],customRules:[{name:'Scout',description:'Source rule description.'}]};
+ const book=F.normalizeBook(raw),army=F.newArmy('Armée test',300);F.addUnit(army,book,book.units[0]);
+ const state={catalog:{books:[book],commonRules:[{name:'AP',description:'Source weapon rule.'},{name:'Tough',description:'Source Tough rule.'}]},armies:[army],translations:{'Source rule description.':'Description française de la capacité test.','Source weapon rule.':'Description française de la capacité de l’arme.'}};
+ await fs.writeFile(path.join(dir,'wargame.json'),JSON.stringify(state),'utf8');
+ const port=38519,url='http://127.0.0.1:'+port;
+ const child=spawn(process.execPath,[path.join(root,'server.cjs')],{cwd:root,env:{...process.env,WARGAME_PORT:String(port),WARGAME_DATA_DIR:dir},stdio:'ignore',windowsHide:true});
+ let browser;
+ try{
+  let started=false;for(let i=0;i<60;i++){try{if((await fetch(url+'/api/state')).ok){started=true;break}}catch{}await new Promise(r=>setTimeout(r,100))}
+  assert.ok(started,'serveur prêt');
+  browser=await chromium.launch();const page=await browser.newPage({viewport:{width:1440,height:950}});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=','base64');
+  await page.route('**/api/image?*',route=>route.fulfill({status:200,contentType:'image/png',body:png}));
+  await page.addInitScript(()=>{window.print=()=>{window.__printCalled=true}});
+  await page.goto(url);
+  await page.locator('.recruit .miniature img').waitFor();assert.equal(await page.locator('.recruit .miniature img').count(),1);
+  await page.locator('.recruit .ability').first().hover();
+  await page.locator('#ability-tooltip:not([hidden])').waitFor();
+  assert.equal(await page.locator('#ability-tooltip-description').textContent(),'Description française de la capacité test.');
+  await page.keyboard.press('Escape');assert.equal(await page.locator('#ability-tooltip').isVisible(),false);
+  await page.locator('.recruit .miniature').click();await page.locator('.miniature-gallery').waitFor();assert.equal(await page.locator('.miniature-gallery img').count(),2);
+  await page.locator('#dialog [data-action="close"]').click();
+  await page.locator('.entry .text').click();await page.locator('.editor').waitFor();
+  const weapon=page.locator('.editor .weapon .ability').first();await weapon.focus();
+  await page.locator('#ability-tooltip:not([hidden])').waitFor();assert.equal(await page.locator('#ability-tooltip-description').textContent(),'Description française de la capacité de l’arme.');
+  await page.keyboard.press('Escape');
+  await page.locator('.editor .option .ability').first().hover();
+  await page.locator('#ability-tooltip:not([hidden])').waitFor();assert.equal(await page.locator('#ability-tooltip-description').textContent(),'Description française de la capacité test.');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-action="print"]').click();assert.ok(await page.locator('#print-visuals').isChecked());
+  await page.locator('[data-action="generate-pdf"]').click();await page.waitForFunction(()=>window.__printCalled===true);
+  assert.equal(await page.locator('#print-area .battle-miniature').count(),1);assert.equal(await page.locator('#print-area .battle-miniature').evaluate(i=>i.naturalWidth),1);
+  assert.deepEqual(errors,[]);console.log('Contrôle web : vignette, galerie, survol/focus, règles d’arme et d’option, PDF illustré OK.');
+ }finally{await browser?.close();child.kill();await fs.rm(dir,{recursive:true,force:true})}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -61,3 +61,41 @@ test('résistance de monture intégrée au profil de base et sort spécifique à
  const raw={uid:'base-mounted',gameSystemId:5,name:'Fictif',units:[{id:'h',name:'Chef monté fictif',size:1,cost:100,quality:4,defense:5,rules:['Hero','Tough(9)'],weapons:[],items:[{type:'ArmyBookItem',name:'Monture fictive',content:[{type:'ArmyBookRule',name:'Tough',rating:9},{type:'ArmyBookRule',name:'Defense',rating:4}]}],upgrades:[]}],upgradePackages:[],spells:[{name:'Sort fictif',cost:18,threshold:2,effect:'Effet grand jeu',effectSkirmish:'Effet escarmouche'}]};
  const b=F.normalizeBook(raw);const p=F.compile(b.units[0],{});assert.equal(p.toughness,18);assert.equal(p.defense,4);assert.equal(p.cost,100);assert.equal(b.spells[0].threshold,2);assert.equal(b.spells[0].effect,'Effet escarmouche');
 });
+
+test('les URL de figurines sont limitées aux visuels raster du CDN officiel',()=>{
+ const relative='army-books/unitProduct/test-book/test-image.png',url='https://army-forge.opr-cdn.com/'+relative;
+ const raw=fixture();raw.units[0].product={avatarImageUrl:relative,imageUrls:[relative,'army-books/unitProduct/test-book/vue-2.webp','https://example.com/photo.png','https://army-forge.opr-cdn.com/army-books/unitProduct/test-book/test.svg']};
+ const v=F.normalizeBook(raw).units[0].visuals;assert.equal(v.thumbnail,url);assert.equal(v.images.length,2);assert.equal(F.safeImageURL(url),url);
+ for(const invalid of ['http://army-forge.opr-cdn.com/'+relative,'https://army-forge.opr-cdn.com.evil.test/'+relative,'https://army-forge.opr-cdn.com/'+relative+'?x=1','https://user@army-forge.opr-cdn.com/'+relative,'file:///C:/private.png','//evil.test/'+relative,'data:image/png;base64,aaaa','army-books/unitProduct/test-book/../private.png'])assert.equal(F.safeImageURL(invalid),null,invalid);
+ assert.deepEqual(F.normalizeProduct(null),{thumbnail:null,images:[]});
+});
+test('la description des capacités utilise la définition du livre en priorité avec paramètres et alias',()=>{
+ const book={rules:[{name:'Rule Local',alias:'Local',description:'Règle du livre.'},{name:'Scout',description:'Définition spécifique.'}]};
+ const common=[{name:'Scout',description:'Définition générique.'},{name:'AP',description:'Perforation.'}];
+ assert.equal(F.lookupRule('SCOUT',book,common).description,'Définition spécifique.');
+ assert.equal(F.lookupRule('Local(2)',book,common).description,'Règle du livre.');
+ assert.equal(F.lookupRule('AP(+3)',book,common).description,'Perforation.');
+ assert.equal(F.lookupRule('Inconnue',book,common),null);
+});
+test('les images sont mises en cache à la demande, les hôtes étrangers et SVG sont refusés',async()=>{
+ const {makeImageCache}=require('../backend.cjs');const dir=await fs.mkdtemp(path.join(os.tmpdir(),'wargame-image-test-'));
+ const url='https://army-forge.opr-cdn.com/army-books/unitProduct/fictif/vignette.png';
+ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=','base64');
+ let calls=0;
+ try{
+ const cache=makeImageCache(dir,async (got,options)=>{calls++;assert.equal(got,url);assert.equal(options.redirect,'error');return new Response(png,{headers:{'content-type':'image/png'}})});
+ const [a,b]=await Promise.all([cache.get(url),cache.get(url)]);assert.equal(calls,1);assert.deepEqual(a.bytes,b.bytes);assert.equal(a.type,'image/png');
+ const offline=makeImageCache(dir,async()=>{throw Error('offline')});assert.equal((await offline.get(url)).cached,true);assert.equal(calls,1);
+ await assert.rejects(()=>cache.get('https://example.com/test.png'),/non autorisée/);
+ const bad=makeImageCache(dir,async()=>new Response('<svg/>',{headers:{'content-type':'image/svg+xml'}}));
+ await assert.rejects(()=>bad.get('army-books/unitProduct/fictif/incorrect.png'),/non reconnu/);
+ }finally{await fs.rm(dir,{recursive:true,force:true})}
+});
+test('le lanceur exécute un pull fast-forward avant démarrage et préserve les fichiers en cas d’échec',()=>{
+ const {updateRepository}=require('../scripts/start.cjs');let calls=[],logs=[];
+ assert.equal(updateRepository({cwd:'demo',exists:()=>true,run:(cmd,args,opts)=>{calls.push([cmd,args,opts.cwd]);return {status:0}},log:x=>logs.push(x)}),true);
+ assert.deepEqual(calls,[['git',['pull','--ff-only'],'demo']]);
+ assert.equal(updateRepository({cwd:'demo',exists:()=>true,run:()=>({status:1}),log:x=>logs.push(x)}),false);
+ assert.ok(logs.some(x=>x.includes('version existante')));
+ assert.equal(updateRepository({cwd:'demo',exists:()=>false,run:()=>{throw Error('ne doit pas appeler Git')},log:()=>{}}),false);
+});

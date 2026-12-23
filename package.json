@@ -1,0 +1,21 @@
+{
+ "name": "wargame-utilitary",
+ "version": "0.1.0",
+ "description": "Créateur de listes d'escarmouche indépendant, en français",
+ "main": "main.cjs",
+ "scripts": {
+   "start": "electron .",
+   "test": "node --test",
+   "portable": "node scripts/build-portable.cjs",
+   "portable:electron": "electron-builder --win portable",
+   "local": "node server.cjs"
+ },
+ "devDependencies": {"electron":"^39.0.0","electron-builder":"^26.0.12"},
+ "build": {
+   "appId":"fr.aurelienblot.wargameutilitary",
+   "productName":"Wargame Utilitary",
+   "files":["src/**/*","main.cjs","preload.cjs","backend.cjs","package.json"],
+   "win":{"target":[{"target":"portable","arch":["x64"]}],"artifactName":"Wargame-Utilitary-Portable-${version}.${ext}"},
+   "directories":{"output":"release"}
+ }
+}

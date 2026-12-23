@@ -1,0 +1,16 @@
+(function(root){
+const exact={
+"Orcs":"Orques","Human Empire":"Empire humain","High Elves":"Hauts Elfes","Wood Elves":"Elfes sylvains","Dark Elves":"Elfes noirs","Dwarves":"Nains","Volcanic Dwarves":"Nains volcaniques","Ogres":"Ogres","Goblins":"Gobelins","Ratmen":"Hommes-rats","Saurians":"Sauriens","Undead":"Morts-vivants","Vampiric Undead":"Morts-vivants vampiriques","Beastmen":"Hommes-bêtes","Halflings":"Halfelings","Kingdom of Angels":"Royaume des anges",
+"Hero":"Héros","Tough":"Robuste","Fear":"Peur","Fast":"Rapide","Slow":"Lent","Flying":"Volant","Ambush":"Embuscade","Scout":"Éclaireur","Stealth":"Furtif","Impact":"Impact","Fearless":"Intrépide","Furious":"Furieux","Regeneration":"Régénération","Caster":"Lanceur de sorts","Poison":"Poison","Rending":"Déchirant","Reliable":"Fiable","Deadly":"Mortel","Blast":"Explosion","Indirect":"Indirect","AP":"PA","Sniper":"Tireur d’élite","Limited":"Limité","Counter":"Contre","Defense":"Défense","Quality":"Qualité","Shield":"Bouclier","Hand Weapon":"Arme de corps à corps","Hand Weapons":"Armes de corps à corps","Spear":"Lance","Spears":"Lances","Great Weapon":"Arme lourde","Great Weapons":"Armes lourdes","Bow":"Arc","Bows":"Arcs","Crossbow":"Arbalète","Crossbows":"Arbalètes","Sword":"Épée","Swords":"Épées","War Horse":"Cheval de guerre","Horse":"Cheval","Banner":"Bannière","Musician":"Musicien","Champion":"Champion","Warrior":"Guerrier","Warriors":"Guerriers","Knight":"Chevalier","Knights":"Chevaliers","Archer":"Archer","Archers":"Archers","Wizard":"Sorcier","Wizards":"Sorciers","Captain":"Capitaine","General":"Général","King":"Roi","Shaman":"Chaman","Chieftain":"Chef","Warlord":"Seigneur de guerre","Guard":"Garde","Guards":"Gardes","Militia":"Milice","Infantry":"Infanterie","Cavalry":"Cavalerie","Monster":"Monstre","Mount":"Monture","Wolf":"Loup","Wolves":"Loups","Dragon":"Dragon","Troll":"Troll","Trolls":"Trolls","Giant":"Géant","Giants":"Géants","Skeleton":"Squelette","Skeletons":"Squelettes","Zombie":"Zombie","Zombies":"Zombies","Axe":"Hache","Axes":"Haches","Hammer":"Marteau","Hammers":"Marteaux","Claws":"Griffes","Bite":"Morsure","Pistol":"Pistolet","Rifle":"Fusil","Staff":"Bâton","Magic":"Magie","Heavy":"Lourd","Light":"Léger","Elite":"Élite","Veteran":"Vétéran","Forest":"Forêt","War":"Guerre","Iron":"Fer","Stone":"Pierre","Fire":"Feu","Ice":"Glace","Great":"Grand","Black":"Noir","Orc":"Orque","Goblin":"Gobelin","Dwarf":"Nain","Elf":"Elfe","Human":"Humain",
+"Replace":"Remplacer","Upgrade":"Améliorer","All":"Tous","any":"au choix","Any":"Au choix","one":"un","One":"Un","with":"avec","by":"par","model":"figurine","models":"figurines","may":"peut","Take":"Prendre","Choose":"Choisir","up to":"jusqu’à","any one":"un au choix","all models":"toutes les figurines","one model":"une figurine","free":"gratuit"
+};
+const pairs=Object.entries(exact).sort((a,b)=>b[0].length-a[0].length);
+function translate(s,custom={}){
+ const text=String(s??'');if(Object.hasOwn(custom,text))return custom[text];if(Object.hasOwn(exact,text))return exact[text];
+ if(!text)return '';
+ let result=text;
+ for(const [en,fr] of pairs){const escaped=en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');result=result.replace(new RegExp('(?<![A-Za-z])'+escaped+'(?![A-Za-z])','gi'),fr)}
+ return result;
+}
+root.French={translate,exact};
+})(globalThis);

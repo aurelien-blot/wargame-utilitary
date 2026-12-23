@@ -1,0 +1,7 @@
+# Sources utilisateur et catalogues téléchargés : restent hors Git.
+node_modules/
+release/
+data/
+*.log
+data-test/
+build-sea/

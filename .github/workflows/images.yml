@@ -1,0 +1,26 @@
+name: Vérifier les références de visuels
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/images.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lire les métadonnées publiques des profils
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          const base='https://army-forge.onepagerules.com';
+          const book=await fetch(base+'/api/army-books/AQSDPFVL1DiNNnSU?gameSystem=5').then(r=>r.json());
+          console.log('PRODUCTS',JSON.stringify(book.units.map(u=>({name:u.name,product:u.product,productType:typeof u.product})).slice(0,12)));
+          const html=await fetch(base+'/army-info/age-of-fantasy-skirmish/AQSDPFVL1DiNNnSU?armyName=Orcs').then(r=>r.text());
+          console.log('IMG_TAGS',JSON.stringify([...html.matchAll(/<img[^>]*>/gi)].slice(0,15).map(m=>m[0].slice(0,500))));
+          console.log('SCRIPT_TAGS',JSON.stringify([...html.matchAll(/<script[^>]*src="([^"]+)"/gi)].map(m=>m[1]).slice(0,12)));
+          JS

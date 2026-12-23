@@ -37,7 +37,7 @@ function normalizeBook(raw){
  return {id,name:String(raw.name??raw.factionName??id),version:String(raw.versionString??raw.version??'non indiquée'),importedAt:new Date().toISOString(),official:raw.official===true,source:'Army Forge',units,empty:units.length===0,alerts,spells:arr(raw.spells).map(s=>({name:s.name,threshold:s.threshold??s.cost??null,effect:s.effect??s.description??''})),rules:[...arr(raw.specialRules),...arr(raw.customRules)].map(r=>({name:r.name,description:r.description??'',alias:r.originalName??null}))};
 }
 const normalized=s=>String(s).toLowerCase().trim().replace(/^\d+\s*x\s*/,'').replace(/[^a-z0-9 ]/g,'');
-function forms(s){const n=normalized(s);return new Set([n,n.replace(/s$/,''),n.replace(/es$/,''),n.replace(/ies$/,'y'),n.replace(/ves$/,'f')])}
+function forms(s){const n=normalized(s);return new Set([n,n.replace(/s$/,''),n.replace(/es$/,''),n.replace(/ies$/,'y'),n.replace(/ves$/,'f'),n.replace(/ves$/,'fe'),n.replace(/\bteeth$/,'tooth'),n.replace(/\bfeet$/,'foot'),n.replace(/\bstaves$/,'staff')])}
 function matchTarget(n,t){const a=forms(n),b=forms(t);return [...a].some(x=>b.has(x))}
 const limitedAffects=s=>['upTo','up to','atMost'].includes(s.affects?.type);
 function selectionLimit(section,unit,option){

@@ -68,7 +68,11 @@ function auditUnit(u,stats,examples,bookName){
  stats.conditional+=connected.size-direct.size;
  stats.unreachable+=choices.length-connected.size;
  if(truncated)stats.boundedUnits++;
- for(const {s,o,k} of choices)if(!connected.has(k)&&examples.length<35)examples.push({book:bookName,unit:u.name,section:s.label,targets:s.targets,available:[...u.weapons,...u.items].map(w=>w.name),option:o.label,reason:truncated?'Recherche bornée':'Aucun chemin trouvé avec ces données'});
+ for(const {s,o,k} of choices)if(!connected.has(k)&&examples.length<35){
+  const flatten=g=>[g.name,...arr(g.content).flatMap(flatten)].filter(Boolean);
+  const graph=examples.some(x=>x.book===bookName&&x.unit===u.name)?undefined:u.sections.map(src=>({variant:src.variant,targets:src.targets,gains:[...new Set(src.options.flatMap(v=>v.gains.flatMap(flatten)))]}));
+  examples.push({book:bookName,unit:u.name,section:s.label,targets:s.targets,available:[...u.weapons,...u.items].map(w=>w.name),option:o.label,reason:truncated?'Recherche bornée':'Aucun chemin trouvé avec ces données',graph});
+ }
 }
 (async()=>{
  const source={profiles:0,sections:0,options:0,pricesMatched:0,errors:[]};

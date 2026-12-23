@@ -5,9 +5,9 @@ const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:pa
 const F=require('../src/core.js');
 (async()=>{
  const root=path.resolve(__dirname,'..'),dir=await fs.mkdtemp(path.join(os.tmpdir(),'wargame-ui-'));
- const raw={uid:'fiction',gameSystemId:5,name:'Faction de test',versionString:'1',units:[{id:'u',name:'Guerrier de test',size:1,cost:40,quality:4,defense:5,rules:[{name:'Scout'},{name:'Tough',rating:3}],weapons:[{name:'Sword',attacks:2,rules:[{name:'AP',rating:1}]}],items:[],upgrades:['p'],product:{avatarImageUrl:'army-books/unitProduct/fiction/portrait.png',imageUrls:['army-books/unitProduct/fiction/view-1.png','army-books/unitProduct/fiction/view-2.png']}}],upgradePackages:[{id:'p',sections:[{id:'s',variant:'upgrade',label:'Equipement de test',options:[{id:'a',label:'Option fictive',cost:5,gains:[{type:'ArmyBookRule',name:'Scout'}]}]}]}],customRules:[{name:'Scout',description:'Source rule description.'}]};
+ const raw={uid:'fiction',gameSystemId:5,name:'Faction de test',versionString:'1',units:[{id:'u',name:'Battle Master',size:1,cost:40,quality:4,defense:5,rules:[{name:'Scout'},{name:'Tough',rating:3},{name:'Hero'}],weapons:[{name:'Sword',attacks:2,rules:[{name:'AP',rating:1}]}],items:[],upgrades:['p'],product:{avatarImageUrl:'army-books/unitProduct/fiction/portrait.png',imageUrls:['army-books/unitProduct/fiction/view-1.png','army-books/unitProduct/fiction/view-2.png']}},{id:'v',name:'Heavy Gunner',size:1,cost:30,quality:5,defense:5,rules:[],weapons:[{name:'Crossbow',attacks:2,rules:[]}],items:[],upgrades:[]}],upgradePackages:[{id:'p',sections:[{id:'s',variant:'upgrade',label:'Upgrade with one',options:[{id:'a',label:'War Horse',cost:5,gains:[{type:'ArmyBookRule',name:'Scout'}]}]}]}],customRules:[{name:'Scout',description:'Source rule description.'}]};
  const book=F.normalizeBook(raw),army=F.newArmy('Armée test',300);F.addUnit(army,book,book.units[0]);
- const state={catalog:{books:[book],commonRules:[{name:'AP',description:'Source weapon rule.'},{name:'Tough',description:'Source Tough rule.'}]},armies:[army],translations:{'Source rule description.':'Description française de la capacité test.','Source weapon rule.':'Description française de la capacité de l’arme.'}};
+ const state={catalog:{books:[book],commonRules:[{name:'AP',description:'Source weapon rule.'},{name:'Tough',description:'Source Tough rule.'}]},armies:[army],translations:{'Battle Master':'Battle Maître','Source rule description.':'Description française de la capacité test.','Source weapon rule.':'Description française de la capacité de l’arme.'}};
  await fs.writeFile(path.join(dir,'wargame.json'),JSON.stringify(state),'utf8');
  const port=38519,url='http://127.0.0.1:'+port;
  const child=spawn(process.execPath,[path.join(root,'server.cjs')],{cwd:root,env:{...process.env,WARGAME_PORT:String(port),WARGAME_DATA_DIR:dir},stdio:'ignore',windowsHide:true});
@@ -22,6 +22,12 @@ const F=require('../src/core.js');
   await page.addInitScript(()=>{window.print=()=>{window.__printCalled=true}});
   await page.goto(url);
   await page.locator('.recruit .miniature img').waitFor();assert.equal(await page.locator('.recruit .miniature img').count(),1);
+  assert.equal(await page.locator('.columns>.panel').count(),3);
+  assert.equal(await page.locator('.recruit').count(),2);
+  await page.locator('#search').fill('maitre');assert.equal(await page.locator('.recruit').count(),1);assert.match(await page.locator('.recruit .name').textContent(),/Maître de bataille/);
+  await page.locator('#search').fill('');await page.locator('#only-heroes').check();assert.equal(await page.locator('.recruit').count(),1);await page.locator('#only-heroes').uncheck();
+  await page.locator('#recruit-sort').selectOption('cost');assert.match(await page.locator('.recruit .name').first().textContent(),/Artilleur lourd/);
+  await page.locator('#recruit-sort').selectOption('name');
   await page.locator('.recruit .ability').first().hover();
   await page.locator('#ability-tooltip:not([hidden])').waitFor();
   assert.equal(await page.locator('#ability-tooltip-description').textContent(),'Description française de la capacité test.');
@@ -35,9 +41,12 @@ const F=require('../src/core.js');
   const option=page.locator('.editor .option .ability').first();await option.scrollIntoViewIfNeeded();await option.hover();
   await page.locator('#ability-tooltip:not([hidden])').waitFor();assert.equal(await page.locator('#ability-tooltip-description').textContent(),'Description française de la capacité test.');
   await page.keyboard.press('Escape');
+  await page.locator('.editor .option-name label').first().click();assert.equal(await page.locator('.editor .option input').first().isChecked(),true);assert.match(await page.locator('.points-main').textContent(),/45/);
+  assert.equal(await page.evaluate(()=>document.body.scrollWidth<=window.innerWidth),true);
+  if(process.env.WARGAME_SCREENSHOT_DIR){await fs.mkdir(process.env.WARGAME_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.WARGAME_SCREENSHOT_DIR,'desktop.png'),fullPage:true});await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(process.env.WARGAME_SCREENSHOT_DIR,'mobile.png'),fullPage:true});assert.equal(await page.evaluate(()=>document.body.scrollWidth<=window.innerWidth),true);await page.setViewportSize({width:1440,height:950})}
   await page.locator('[data-action="print"]').click();assert.ok(await page.locator('#print-visuals').isChecked());
   await page.locator('[data-action="generate-pdf"]').click();await page.waitForFunction(()=>window.__printCalled===true);
   assert.equal(await page.locator('#print-area .battle-miniature').count(),1);assert.equal(await page.locator('#print-area .battle-miniature').evaluate(i=>i.naturalWidth),1);
-  assert.deepEqual(errors,[]);console.log('Contrôle web : vignette, galerie, survol/focus, règles d’arme et d’option, PDF illustré OK.');
+  assert.deepEqual(errors,[]);console.log('Contrôle web : traduction prioritaire, recherche sans accents, filtres, tri, trois panneaux, options cliquables, points, mobile, galerie, infobulles et PDF illustré OK.');
  }finally{await browser?.close();child.kill();await fs.rm(dir,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -23,6 +23,14 @@ Ensuite, double-cliquer sur `Lancer.cmd` ou exécuter `npm start` depuis le dép
 
 ## Utilisation
 
+### Nouveautés v0.5
+
+- Atelier repensé en trois zones : **Recruter**, **Ma troupe**, **Équiper**. Recherche insensible aux accents, filtre par faction ou héros, tri par nom ou coût, sélection d'équipement en cliquant sur son libellé, conservation du défilement et affichage adapté aux écrans étroits.
+- Lexique révisé à partir de l'inventaire des 48 livres officiels : noms de figurines, armes, sorts, capacités, équipements et sections. Les expressions complètes sont prioritaires et les accords sont gérés par genre et nombre. Aucune traduction partielle mot à mot : un terme qui n'est pas reconnu reste en anglais et est signalé dans le menu français.
+- Les corrections révisées sont prioritaires sur les anciennes traductions automatiques. Les nouvelles corrections personnelles ont la priorité maximale. Les anciennes traductions locales ne sont pas supprimées.
+- Les descriptions complètes des règles et sorts restent téléchargées depuis la source : « Catalogue en français » permet leur traduction sur ce PC ou de reprendre les descriptions automatiquement traduites précédemment. Les valeurs numériques sont vérifiées avant d'enregistrer le résultat, et les termes de jeu courants sont harmonisés. Une traduction automatique n'est pas une traduction officielle ni une validation sémantique des règles.
+- L'audit linguistique compare les libellés du catalogue réel à la couverture du lexique. Les tests du navigateur vérifient notamment la recherche, les filtres, les points, les infobulles et le PDF.
+
 ### Nouveautés v0.4
 
 - Les vignettes sont associées aux identifiants de profils par le champ produit fourni par Army Forge ; cliquer dessus ouvre la galerie des vues disponibles. Les visuels de la figurine peuvent différer de l'équipement choisi. Aucune photo n'est inventée pour les profils qui n'en publient pas.

@@ -50,6 +50,27 @@ test('le lexique préserve les valeurs chiffrées et collecte les descriptions e
  const fr=require('../src/fr.js');assert.equal(fr.translate('Tough(9)'), 'Résistance(9)');assert.equal(fr.translate('Ferocious'),'Féroce');assert.equal(fr.translate('Iron Guard'),'Garde de fer');assert.ok(fr.known('Tough(9)'));assert.ok(!fr.known('Unknown spell text'));
  const b=F.normalizeBook({...fixture(),spells:[{name:'Test Spell',threshold:2,effect:'One test effect'}],specialRules:[{name:'Test Rule',description:'One test description'}]});const all=fr.collect({books:[b],commonRules:[]});assert.ok(all.includes('One test effect'));assert.ok(all.includes('One test description'));assert.ok(all.includes('Spear'));
 });
+test('traductions en contexte : accords, ordre français, locutions et valeurs de jeu',()=>{
+ const fr=require('../src/fr.js');
+ for(const [source,expected] of Object.entries({
+  'Battle Master':'Maître de bataille','Weapon Master':'Maître d’armes',
+  'Heavy Crossbow':'Arbalète lourde','Great Mace':'Grande masse','Dual Daggers':'Deux dagues',
+  'Change Barbarian Champion':'Champion barbare du changement',
+  'Scout Aura':'Aura : éclaireur','Enhanced Scout Aura':'Aura améliorée : éclaireur',
+  'Abyssal Mortar (24", A1, AP(2), Deadly(6), Indirect)':'Mortier abyssal (24", A1, PA(2), Mortel(6), Indirect)',
+  'Tough(9)':'Résistance(9)','Haki, Patient Spotter':'Haki, observateur patient',
+  'Master Great Weapon':'Arme lourde de maître'
+ }))assert.equal(fr.translate(source),expected,source);
+ assert.equal(fr.translate('Unreviewed Warrior'),'Unreviewed Warrior');
+ assert.equal(fr.translate('This unit may Move 6" and attack.'),'This unit may Move 6" and attack.');
+ assert.equal(fr.translate('Battle Master',{'Battle Master':'Battle Maître'}),'Maître de bataille');
+ assert.equal(fr.translate('Battle Master',{'manual:Battle Master':'Maître du champ de bataille'}),'Maître du champ de bataille');
+ assert.equal(fr.quality('Battle Master',{'Battle Master':'Battle Maître'}),'reviewed');
+ assert.ok(fr.known('Endless Horde (Spawn(Stitched Zombies [3]))'));
+ assert.ok(fr.validateDescription('Roll a D6. On 4+, it moves 3".','Lancez un D6. Sur 4+, déplacez-la de 3″.'));
+ assert.ok(!fr.validateDescription('Roll a D6. On 4+, it moves 3".','Lancez un D6. Sur 5+, déplacez-la de 3″.'));
+ assert.equal(fr.contextualDescription('Les unités secouées effectuent un jet de morale.'),'Les unités ébranlées effectuent un test de moral.');
+});
 
 test('une monture ajoute sa Résistance et une armure améliore la Défense sans compter deux fois',()=>{
  const raw={uid:'mount-test',gameSystemId:5,name:'Fictif',units:[{id:'h',name:'Chef fictif',size:1,cost:60,quality:4,defense:5,rules:['Hero','Tough(9)'],weapons:[],items:[],upgrades:['pack']}],upgradePackages:[{id:'pack',sections:[{id:'m',variant:'upgrade',label:'Monture',options:[{id:'mount',label:'Monture fictive',cost:40,gains:[{type:'ArmyBookItem',name:'Monture fictive',content:[{type:'ArmyBookRule',name:'Tough',rating:9},{type:'ArmyBookRule',name:'Defense',rating:3}]}]}]}]}]};

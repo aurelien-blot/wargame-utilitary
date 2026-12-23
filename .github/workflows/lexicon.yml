@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/lexicon-inventory.cjs'
+      - 'src/fr.js'
+      - '.github/workflows/lexicon.yml'
   workflow_dispatch:
 permissions:
   contents: read

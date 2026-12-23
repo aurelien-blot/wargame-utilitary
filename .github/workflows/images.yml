@@ -25,4 +25,10 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/ui-test" --no-audit --no-fund playwright
           "$RUNNER_TEMP/ui-test/node_modules/.bin/playwright" install --with-deps chromium
-          NODE_PATH="$RUNNER_TEMP/ui-test/node_modules" node scripts/ui-check.cjs
+          WARGAME_SCREENSHOT_DIR="$RUNNER_TEMP/wargame-preview" NODE_PATH="$RUNNER_TEMP/ui-test/node_modules" node scripts/ui-check.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Wargame-apercus-interface
+          path: ${{ runner.temp }}/wargame-preview/
+          if-no-files-found: ignore

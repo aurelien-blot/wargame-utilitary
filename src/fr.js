@@ -2138,6 +2138,8 @@ function cachedReview(v){if(!reviewCache.has(v)){if(reviewCache.size>=20000)revi
 const ruleNotes=typeof module==='object'&&module.exports?require('./fr-rules.js'):root.FrenchRuleNotes??{};
 function descriptionKey(value){const s=String(value??'').trim();let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return s.length+':'+(h>>>0).toString(16).padStart(8,'0')}
 const ruleNote=s=>ruleNotes[descriptionKey(s)]??null;
+const links=s=>root.FrenchRuleLinks?.[descriptionKey(s)]??[];
+const noteByKey=k=>k?ruleNotes[k]??null:null;
 function quality(s,custom={}){
  const v=String(s??'');if(Object.hasOwn(custom,'manual:'+v))return 'manual';
  if(cachedReview(v)!==null)return 'reviewed';
@@ -2178,7 +2180,7 @@ function collect(catalog,armies=[]){
  for(const r of catalog.commonRules??[]){add(r.name);add(r.description)}
  return [...values];
 }
-root.French={translate,describe,ruleNote,exact,known,collect,quality,reviewed,descriptions,validateDescription,contextualDescription};
+root.French={translate,describe,ruleNote,links,noteByKey,exact,known,collect,quality,reviewed,descriptions,validateDescription,contextualDescription};
 if(typeof module==='object')module.exports=root.French;
 })(globalThis);
 

@@ -123,7 +123,7 @@ test('le lanceur exécute un pull fast-forward avant démarrage et préserve les
 
 test('les aides de jeu intégrées sont prioritaires et refusent une règle source modifiée',()=>{
  const fr=require('../src/fr.js'),notes=require('../src/fr-rules.js');
- assert.equal(Object.keys(notes).length,520);
+ assert.equal(Object.keys(notes).length,520);assert.ok(Object.keys(globalThis.FrenchRuleLinks).length>=200);for(const links of Object.values(globalThis.FrenchRuleLinks))for(const l of links)if(l.key)assert.ok(fr.noteByKey(l.key));
  assert.equal(fr.translate('AP'),'PA');
  const source='Once a model has taken as many wounds as its Tough value, it is killed (remove from play).';
  assert.equal(fr.quality(source),'game-aid');

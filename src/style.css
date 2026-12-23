@@ -149,4 +149,9 @@ button{border-radius:3px;min-height:34px}
 .battle-sheet-compact .battle-glossary{margin-top:2mm}.battle-sheet-compact .battle-glossary h2{font-size:9pt;color:#614a36;padding-bottom:.7mm;margin:0 0 1mm}
 .battle-sheet-compact .battle-defs{columns:2;column-gap:4mm;font-size:8.2pt;line-height:1.2}.battle-sheet-compact .battle-def{margin-bottom:1mm}.battle-sheet-compact .battle-def b{font-size:8.3pt;color:#543a2d}.battle-sheet-compact .battle-def p{display:inline;margin:0;line-height:1.2}.battle-sheet-compact .battle-def p:before{content:" — "}
 .battle-sheet-compact .battle-foot{margin-top:1.5mm;padding-top:1mm;font-size:6.8pt}
+.battle-roster-stats{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.battle-roster td{padding:1mm .9mm}
+.battle-roster .wound-cells{gap:.35mm}
+.battle-weapons th:first-child{width:35%}.battle-weapons th:nth-child(2){width:17%}.battle-weapons th:nth-child(5){width:28%}
+@media screen{.side-bottom .ghost{line-height:1.3}.new-army{font-size:12.5px;white-space:nowrap}}
 

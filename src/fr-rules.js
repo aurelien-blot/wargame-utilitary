@@ -524,6 +524,1280 @@ const notes={
   "595:6d4cdf46": "Capacité X places : figurines alliées Résistance(3), ou héros jusqu’à Résistance(18) ; les non-héros jusqu’à Résistance(9) occupent 3 places chacun. Déploiement à bord possible. Entrée par contact lors d’un mouvement, sortie intégralement à 6″ maximum. Les unités à bord et à l’extérieur ne peuvent se cibler mutuellement, mais le transport peut être ciblé. S’il est détruit, les passagers subissent un test de terrain dangereux, deviennent ébranlés et sont placés entièrement à 6″ maximum avant son retrait."
 };
 root.FrenchRuleNotes=notes;
+root.FrenchRuleLinks={
+  "164:ba52eec5": [
+    {
+      "name": "Ambush",
+      "key": "312:56065363"
+    }
+  ],
+  "173:5b4e1f10": [
+    {
+      "name": "Piercing Charge",
+      "key": "52:e671acd8"
+    }
+  ],
+  "165:6b8d3770": [
+    {
+      "name": "Furious",
+      "key": "118:6c240596"
+    }
+  ],
+  "171:372490de": [
+    {
+      "name": "Melee Evasion",
+      "key": "91:dd06e6b5"
+    }
+  ],
+  "174:a81a9917": [
+    {
+      "name": "Enhanced Bestial",
+      "key": "157:b308dc48"
+    }
+  ],
+  "157:b308dc48": [
+    {
+      "name": "Bestial",
+      "key": "114:9c47d601"
+    }
+  ],
+  "157:f858c35c": [
+    {
+      "name": "Vicious",
+      "key": "114:9c47d601"
+    }
+  ],
+  "109:d397f24e": [
+    {
+      "name": "Enhanced Bestial",
+      "key": "157:b308dc48"
+    }
+  ],
+  "107:5e7b085d": [
+    {
+      "name": "Regeneration",
+      "key": "104:31eb04b2"
+    }
+  ],
+  "167:b80747b7": [
+    {
+      "name": "Fortified",
+      "key": "109:b7005f67"
+    }
+  ],
+  "179:5bec3bdf": [
+    {
+      "name": "Unpredictable Shooter",
+      "key": "168:4193e808"
+    }
+  ],
+  "166:68ebba70": [
+    {
+      "name": "Fearless",
+      "key": "116:f86161f7"
+    }
+  ],
+  "175:8f83a378": [
+    {
+      "name": "Versatile Defense",
+      "key": "349:abd4720c"
+    }
+  ],
+  "105:76463739": [
+    {
+      "name": "Regeneration",
+      "key": "104:31eb04b2"
+    }
+  ],
+  "103:f146b4b1": [
+    {
+      "name": "Fearless",
+      "key": "116:f86161f7"
+    }
+  ],
+  "174:c284f0ad": [
+    {
+      "name": "Ranged Shrouding",
+      "key": "251:133e16a1"
+    }
+  ],
+  "167:37146454": [
+    {
+      "name": "Steadfast",
+      "key": "129:ebade725"
+    }
+  ],
+  "224:a89e69fa": [
+    {
+      "name": "Changebound",
+      "key": "210:dd85b240"
+    }
+  ],
+  "179:3dd2edf0": [
+    {
+      "name": "Unpredictable Fighter",
+      "key": "168:13668b76"
+    }
+  ],
+  "163:41df0781": [
+    {
+      "name": "Scout",
+      "key": "267:a3abaaf8"
+    }
+  ],
+  "178:230b026b": [
+    {
+      "name": "Enhanced Changebound",
+      "key": "224:a89e69fa"
+    }
+  ],
+  "218:7101d35e": [
+    {
+      "name": "Screened",
+      "key": "210:dd85b240"
+    }
+  ],
+  "111:717a21f3": [
+    {
+      "name": "Bane when Shooting",
+      "key": "50:05f65980"
+    }
+  ],
+  "115:c463482e": [
+    {
+      "name": "Enhanced Changebound",
+      "key": "224:a89e69fa"
+    }
+  ],
+  "173:d04f1626": [
+    {
+      "name": "Melee Shrouding",
+      "key": "251:813f07c9"
+    }
+  ],
+  "171:0bc35f32": [
+    {
+      "name": "Ranged Slayer",
+      "key": "123:0a7d7b6a"
+    }
+  ],
+  "122:b493d996": [
+    {
+      "name": "Vale Oath",
+      "key": "129:ebade725"
+    }
+  ],
+  "168:6baecd5d": [
+    {
+      "name": "Rapid Rush",
+      "key": "45:7b1784d0"
+    }
+  ],
+  "176:a1e76ca1": [
+    {
+      "name": "Enhanced Vale Oath",
+      "key": "122:b493d996"
+    }
+  ],
+  "122:0c445634": [
+    {
+      "name": "Steadfast",
+      "key": "129:ebade725"
+    }
+  ],
+  "96:8e25286c": [
+    {
+      "name": "Fortified",
+      "key": "109:b7005f67"
+    }
+  ],
+  "113:e64b7a6c": [
+    {
+      "name": "Enhanced Vale Oath",
+      "key": "122:b493d996"
+    }
+  ],
+  "173:b53ed218": [
+    {
+      "name": "Protection Feat",
+      "key": "158:cd8b9c41"
+    }
+  ],
+  "173:b8c2a580": [
+    {
+      "name": "Enhanced Crazed",
+      "key": "127:15cd449c"
+    }
+  ],
+  "168:82904ec1": [
+    {
+      "name": "No Retreat",
+      "key": "298:cbd9c360"
+    }
+  ],
+  "127:15cd449c": [
+    {
+      "name": "Crazed",
+      "key": "152:d22d6e4f"
+    }
+  ],
+  "166:2a777e45": [
+    {
+      "name": "Shielded",
+      "key": "101:77fb7f51"
+    }
+  ],
+  "189:7ba4f807": [
+    {
+      "name": "Unpredictable Fighter",
+      "key": "168:13668b76"
+    }
+  ],
+  "131:c51fe6cc": [
+    {
+      "name": "Predator",
+      "key": "152:d22d6e4f"
+    }
+  ],
+  "108:278069b1": [
+    {
+      "name": "Enhanced Crazed",
+      "key": "127:15cd449c"
+    }
+  ],
+  "154:6e4629e6": [
+    {
+      "name": "Unpredictable Fighter",
+      "key": "168:13668b76"
+    }
+  ],
+  "174:20645b30": [
+    {
+      "name": "Spell Resistance",
+      "key": "211:742cc594"
+    }
+  ],
+  "166:9c7e9689": [
+    {
+      "name": "Bounding",
+      "key": "89:3f44ff2e"
+    }
+  ],
+  "165:1113578c": [
+    {
+      "name": "Strider",
+      "key": "117:5c500e0b"
+    }
+  ],
+  "176:0f41bb1b": [
+    {
+      "name": "Enhanced Lustbound",
+      "key": "121:8b7714ce"
+    }
+  ],
+  "121:8b7714ce": [
+    {
+      "name": "Lustbound",
+      "key": "61:6c24d366"
+    }
+  ],
+  "113:8ea205ee": [
+    {
+      "name": "Agile",
+      "key": "61:6c24d366"
+    }
+  ],
+  "134:3cdd2950": [
+    {
+      "name": "Quick Shot",
+      "key": "46:dcf4a0e5"
+    }
+  ],
+  "111:52dbfa42": [
+    {
+      "name": "Enhanced Lustbound",
+      "key": "121:8b7714ce"
+    }
+  ],
+  "108:1112670b": [
+    {
+      "name": "Melee Evasion",
+      "key": "91:dd06e6b5"
+    }
+  ],
+  "122:333670a2": [
+    {
+      "name": "Plaguebound",
+      "key": "104:0c9b390f"
+    }
+  ],
+  "178:a021c2f1": [
+    {
+      "name": "Enhanced Plaguebound",
+      "key": "122:333670a2"
+    }
+  ],
+  "168:c18d48e6": [
+    {
+      "name": "Relentless",
+      "key": "151:73674c73"
+    }
+  ],
+  "170:fca59a24": [
+    {
+      "name": "Regeneration",
+      "key": "104:31eb04b2"
+    }
+  ],
+  "118:a4a8a9f2": [
+    {
+      "name": "Protected",
+      "key": "104:0c9b390f"
+    }
+  ],
+  "103:d0d3eafc": [
+    {
+      "name": "Rapid Rush",
+      "key": "45:7b1784d0"
+    }
+  ],
+  "115:0d7930f4": [
+    {
+      "name": "Enhanced Plaguebound",
+      "key": "122:333670a2"
+    }
+  ],
+  "175:b4629083": [
+    {
+      "name": "Enhanced Warbound",
+      "key": "171:26636216"
+    }
+  ],
+  "171:26636216": [
+    {
+      "name": "Warbound",
+      "key": "127:1b16983a"
+    }
+  ],
+  "175:d0f91014": [
+    {
+      "name": "Reckless Piercing",
+      "key": "236:8d0d9e45"
+    }
+  ],
+  "169:28bfb8de": [
+    {
+      "name": "Violent",
+      "key": "127:1b16983a"
+    }
+  ],
+  "106:02f631e7": [
+    {
+      "name": "Melee Evasion",
+      "key": "91:dd06e6b5"
+    }
+  ],
+  "112:66df27be": [
+    {
+      "name": "Enhanced Warbound",
+      "key": "171:26636216"
+    }
+  ],
+  "106:fe48b2d4": [
+    {
+      "name": "Harassing",
+      "key": "81:ff79268c"
+    }
+  ],
+  "168:6940478e": [
+    {
+      "name": "Quick Shot",
+      "key": "46:dcf4a0e5"
+    }
+  ],
+  "176:520b1b57": [
+    {
+      "name": "Enhanced Harassing",
+      "key": "106:fe48b2d4"
+    }
+  ],
+  "106:504c10bc": [
+    {
+      "name": "Hit & Run",
+      "key": "81:ff79268c"
+    }
+  ],
+  "105:34d5967c": [
+    {
+      "name": "Enhanced Harassing",
+      "key": "106:fe48b2d4"
+    }
+  ],
+  "143:3ecb9a32": [
+    {
+      "name": "Rapid Charge",
+      "key": "47:f6dcf878"
+    }
+  ],
+  "92:4ab1cc4f": [
+    {
+      "name": "Wave-Step",
+      "key": "87:ddfc49fa"
+    }
+  ],
+  "176:8de880bd": [
+    {
+      "name": "Enhanced Wave-Step",
+      "key": "92:4ab1cc4f"
+    }
+  ],
+  "86:4c50d5db": [
+    {
+      "name": "Nimble",
+      "key": "87:ddfc49fa"
+    }
+  ],
+  "111:5b498fe8": [
+    {
+      "name": "Enhanced Wave-Step",
+      "key": "92:4ab1cc4f"
+    }
+  ],
+  "102:a7fb8eff": [
+    {
+      "name": "Stealth",
+      "key": "104:d23a93a8"
+    }
+  ],
+  "170:153ab823": [
+    {
+      "name": "Melee Slayer",
+      "key": "100:7491f929"
+    }
+  ],
+  "180:92bd84b8": [
+    {
+      "name": "Enhanced Royal Warrior",
+      "key": "141:2f4f8856"
+    }
+  ],
+  "141:2f4f8856": [
+    {
+      "name": "Royal Warrior",
+      "key": "152:d22d6e4f"
+    }
+  ],
+  "97:1e8f095a": [
+    {
+      "name": "Rapid Rush",
+      "key": "45:7b1784d0"
+    }
+  ],
+  "117:e799db71": [
+    {
+      "name": "Enhanced Royal Warrior",
+      "key": "141:2f4f8856"
+    }
+  ],
+  "160:4d349c82": [
+    {
+      "name": "Vinci Tech",
+      "key": "218:6c955f1d"
+    }
+  ],
+  "171:139a482b": [
+    {
+      "name": "Rapid Advance",
+      "key": "48:2916d00c"
+    }
+  ],
+  "177:5d993dfc": [
+    {
+      "name": "Enhanced Vinci Tech",
+      "key": "160:4d349c82"
+    }
+  ],
+  "174:97fb53fe": [
+    {
+      "name": "Versatile Warrior",
+      "key": "218:6c955f1d"
+    }
+  ],
+  "102:58194e71": [
+    {
+      "name": "Steadfast",
+      "key": "129:ebade725"
+    }
+  ],
+  "114:bce2782d": [
+    {
+      "name": "Enhanced Vinci Tech",
+      "key": "160:4d349c82"
+    }
+  ],
+  "200:5c3a30bd": [
+    {
+      "name": "Sturdy",
+      "key": "185:9fbcdbf5"
+    }
+  ],
+  "163:89ee99aa": [
+    {
+      "name": "Swift",
+      "key": "36:6f43ff1b"
+    }
+  ],
+  "173:3b46a5bc": [
+    {
+      "name": "Enhanced Sturdy",
+      "key": "200:5c3a30bd"
+    }
+  ],
+  "202:d5c0a77b": [
+    {
+      "name": "Guarded",
+      "key": "185:9fbcdbf5"
+    }
+  ],
+  "108:4a3c09a9": [
+    {
+      "name": "Enhanced Sturdy",
+      "key": "200:5c3a30bd"
+    }
+  ],
+  "107:a0bbce7a": [
+    {
+      "name": "Rapid Charge",
+      "key": "47:f6dcf878"
+    }
+  ],
+  "165:85dc7e36": [
+    {
+      "name": "Stealth",
+      "key": "104:d23a93a8"
+    }
+  ],
+  "173:0a0ad0ae": [
+    {
+      "name": "Enhanced Warden",
+      "key": "116:f552c4e8"
+    }
+  ],
+  "116:f552c4e8": [
+    {
+      "name": "Warden",
+      "key": "109:b7005f67"
+    }
+  ],
+  "122:33d5ab86": [
+    {
+      "name": "Fortified",
+      "key": "109:b7005f67"
+    }
+  ],
+  "102:f005921d": [
+    {
+      "name": "Enhanced Warden",
+      "key": "116:f552c4e8"
+    }
+  ],
+  "116:69582041": [
+    {
+      "name": "Unpredictable Fighter",
+      "key": "168:13668b76"
+    }
+  ],
+  "173:780bae8e": [
+    {
+      "name": "Enhanced Savage",
+      "key": "164:fa811857"
+    }
+  ],
+  "168:626fc4ca": [
+    {
+      "name": "Speed Feat",
+      "key": "174:bc7d0403"
+    }
+  ],
+  "164:fa811857": [
+    {
+      "name": "Savage",
+      "key": "160:6bdbcd2f"
+    }
+  ],
+  "164:2bc66175": [
+    {
+      "name": "Brutal",
+      "key": "160:6bdbcd2f"
+    }
+  ],
+  "147:8ef7588e": [
+    {
+      "name": "Piercing Fighter",
+      "key": "47:cfb4aa1a"
+    }
+  ],
+  "110:57cf337b": [
+    {
+      "name": "Enhanced Savage",
+      "key": "164:fa811857"
+    }
+  ],
+  "232:0a86ab36": [
+    {
+      "name": "Empyrean Spirit",
+      "key": "210:dd85b240"
+    }
+  ],
+  "182:5615f7f3": [
+    {
+      "name": "Enhanced Empyrean Spirit",
+      "key": "232:0a86ab36"
+    }
+  ],
+  "111:c85d8968": [
+    {
+      "name": "Enhanced Empyrean Spirit",
+      "key": "232:0a86ab36"
+    }
+  ],
+  "178:67353f04": [
+    {
+      "name": "Enhanced Mischievous",
+      "key": "165:0d1395bc"
+    }
+  ],
+  "165:0d1395bc": [
+    {
+      "name": "Mischievous",
+      "key": "114:9c47d601"
+    }
+  ],
+  "115:8fe4e7ad": [
+    {
+      "name": "Enhanced Mischievous",
+      "key": "165:0d1395bc"
+    }
+  ],
+  "166:a3b89f0c": [
+    {
+      "name": "Teleport",
+      "key": "199:d32f9dd6"
+    }
+  ],
+  "172:11592bc3": [
+    {
+      "name": "Enhanced Lucky",
+      "key": "162:3f8ae8f1"
+    }
+  ],
+  "162:3f8ae8f1": [
+    {
+      "name": "Lucky",
+      "key": "160:6bdbcd2f"
+    }
+  ],
+  "101:8504e5dd": [
+    {
+      "name": "Fearless",
+      "key": "116:f86161f7"
+    }
+  ],
+  "109:d8662f96": [
+    {
+      "name": "Enhanced Lucky",
+      "key": "162:3f8ae8f1"
+    }
+  ],
+  "177:2d51b914": [
+    {
+      "name": "Enhanced Havocbound",
+      "key": "134:312b9fd2"
+    }
+  ],
+  "134:312b9fd2": [
+    {
+      "name": "Havocbound",
+      "key": "80:6d3cb5d6"
+    }
+  ],
+  "146:5bb500ae": [
+    {
+      "name": "Piercing Warrior",
+      "key": "80:6d3cb5d6"
+    }
+  ],
+  "134:15c8efb8": [
+    {
+      "name": "Relentless",
+      "key": "151:73674c73"
+    }
+  ],
+  "110:eb4f4dcf": [
+    {
+      "name": "Piercing Marksman",
+      "key": "71:749f800a"
+    }
+  ],
+  "114:b0ad50bd": [
+    {
+      "name": "Enhanced Havocbound",
+      "key": "134:312b9fd2"
+    }
+  ],
+  "102:db57a18e": [
+    {
+      "name": "Fortified",
+      "key": "109:b7005f67"
+    }
+  ],
+  "177:0407aeb3": [
+    {
+      "name": "Enhanced Gloom-Mist",
+      "key": "222:55e7937c"
+    }
+  ],
+  "222:55e7937c": [
+    {
+      "name": "Gloom-Mist",
+      "key": "210:dd85b240"
+    }
+  ],
+  "174:1381b9aa": [
+    {
+      "name": "Slayer",
+      "key": "141:a364bed4"
+    }
+  ],
+  "103:409c4223": [
+    {
+      "name": "Counter in Melee",
+      "key": "48:4a87ee3e"
+    }
+  ],
+  "137:8a7e5ff6": [
+    {
+      "name": "Slayer",
+      "key": "141:a364bed4"
+    }
+  ],
+  "114:ab84e90a": [
+    {
+      "name": "Enhanced Gloom-Mist",
+      "key": "222:55e7937c"
+    }
+  ],
+  "113:96829545": [
+    {
+      "name": "Highborn",
+      "key": "53:4bdac2f4"
+    }
+  ],
+  "175:49556954": [
+    {
+      "name": "Enhanced Highborn",
+      "key": "113:96829545"
+    }
+  ],
+  "119:f9d4f301": [
+    {
+      "name": "Extra Reach",
+      "key": "53:4bdac2f4"
+    }
+  ],
+  "104:476a3be3": [
+    {
+      "name": "Enhanced Highborn",
+      "key": "113:96829545"
+    }
+  ],
+  "175:ce28b404": [
+    {
+      "name": "Enhanced Guardian",
+      "key": "120:112921d8"
+    }
+  ],
+  "175:b2245bce": [
+    {
+      "name": "Piercing Marksman",
+      "key": "71:749f800a"
+    }
+  ],
+  "120:112921d8": [
+    {
+      "name": "Guardian",
+      "key": "109:b7005f67"
+    }
+  ],
+  "178:667137b7": [
+    {
+      "name": "Quick Shot",
+      "key": "46:dcf4a0e5"
+    }
+  ],
+  "109:7cfbbeea": [
+    {
+      "name": "Piercing Fighter",
+      "key": "47:cfb4aa1a"
+    }
+  ],
+  "112:abf0b901": [
+    {
+      "name": "Enhanced Guardian",
+      "key": "120:112921d8"
+    }
+  ],
+  "218:8e4d98b9": [
+    {
+      "name": "Hold the Line",
+      "key": "189:cd4d4c43"
+    }
+  ],
+  "175:cef991a2": [
+    {
+      "name": "Versatile Warrior",
+      "key": "218:6c955f1d"
+    }
+  ],
+  "138:a1286600": [
+    {
+      "name": "Furious",
+      "key": "118:6c240596"
+    }
+  ],
+  "141:e4e1be43": [
+    {
+      "name": "Rapid Rush",
+      "key": "45:7b1784d0"
+    }
+  ],
+  "153:866bc83d": [
+    {
+      "name": "Enhanced Hold the Line",
+      "key": "218:8e4d98b9"
+    }
+  ],
+  "206:bd15b089": [
+    {
+      "name": "Valiant",
+      "key": "189:cd4d4c43"
+    }
+  ],
+  "109:7d0970b8": [
+    {
+      "name": "Enhanced Hold the Line",
+      "key": "218:8e4d98b9"
+    }
+  ],
+  "243:d2f40732": [
+    {
+      "name": "Angelic Blessing",
+      "key": "323:732b5368"
+    }
+  ],
+  "148:48a64a62": [
+    {
+      "name": "Versatile Warrior",
+      "key": "218:6c955f1d"
+    }
+  ],
+  "156:3e9c0837": [
+    {
+      "name": "Enhanced Angelic Blessing",
+      "key": "243:d2f40732"
+    }
+  ],
+  "225:5f3d621c": [
+    {
+      "name": "Warding",
+      "key": "323:732b5368"
+    }
+  ],
+  "93:ff1c5bf3": [
+    {
+      "name": "Flying",
+      "key": "141:1cec8829"
+    }
+  ],
+  "120:a63f6d5e": [
+    {
+      "name": "Enhanced Angelic Blessing",
+      "key": "243:d2f40732"
+    }
+  ],
+  "176:0d32692f": [
+    {
+      "name": "Grounded Precision",
+      "key": "101:b4b060b2"
+    }
+  ],
+  "178:7edbadc7": [
+    {
+      "name": "Relentless",
+      "key": "151:73674c73"
+    }
+  ],
+  "174:2074fdc3": [
+    {
+      "name": "Grounded Defense",
+      "key": "111:2d1e8216"
+    }
+  ],
+  "141:e103e9eb": [
+    {
+      "name": "Relentless",
+      "key": "151:73674c73"
+    }
+  ],
+  "113:4e1c3ed2": [
+    {
+      "name": "Grounded Precision",
+      "key": "101:b4b060b2"
+    }
+  ],
+  "121:8cb36dcd": [
+    {
+      "name": "Royal Legion",
+      "key": "53:4bdac2f4"
+    }
+  ],
+  "179:0ed9ced0": [
+    {
+      "name": "Enhanced Royal Legion",
+      "key": "121:8cb36dcd"
+    }
+  ],
+  "114:a8fca361": [
+    {
+      "name": "Enhanced Royal Legion",
+      "key": "121:8cb36dcd"
+    }
+  ],
+  "176:72c62a14": [
+    {
+      "name": "Enhanced Destroyer",
+      "key": "173:9c1bd96e"
+    }
+  ],
+  "173:9c1bd96e": [
+    {
+      "name": "Destroyer",
+      "key": "127:1b16983a"
+    }
+  ],
+  "109:544c47e5": [
+    {
+      "name": "Spell Resistance",
+      "key": "211:742cc594"
+    }
+  ],
+  "113:0ed438f9": [
+    {
+      "name": "Enhanced Destroyer",
+      "key": "173:9c1bd96e"
+    }
+  ],
+  "170:81d40581": [
+    {
+      "name": "Ferocious",
+      "key": "160:6bdbcd2f"
+    }
+  ],
+  "113:6667a06b": [
+    {
+      "name": "Enhanced Ferocious",
+      "key": "170:81d40581"
+    }
+  ],
+  "175:d7d49d67": [
+    {
+      "name": "Enhanced Ossified",
+      "key": "120:c1f68bba"
+    }
+  ],
+  "165:27fc560e": [
+    {
+      "name": "Evasive",
+      "key": "82:19380472"
+    }
+  ],
+  "120:c1f68bba": [
+    {
+      "name": "Ossified",
+      "key": "109:b7005f67"
+    }
+  ],
+  "104:dea70f84": [
+    {
+      "name": "Enhanced Ossified",
+      "key": "120:c1f68bba"
+    }
+  ],
+  "138:a69f9913": [
+    {
+      "name": "Furious",
+      "key": "118:6c240596"
+    }
+  ],
+  "173:8b7621a0": [
+    {
+      "name": "Enhanced Raider",
+      "key": "155:821a7c3e"
+    }
+  ],
+  "155:821a7c3e": [
+    {
+      "name": "Raider",
+      "key": "114:9c47d601"
+    }
+  ],
+  "99:52da7660": [
+    {
+      "name": "Melee Slayer",
+      "key": "100:7491f929"
+    }
+  ],
+  "110:cd3ea239": [
+    {
+      "name": "Enhanced Raider",
+      "key": "155:821a7c3e"
+    }
+  ],
+  "115:b6b63050": [
+    {
+      "name": "Scurry",
+      "key": "61:6c24d366"
+    }
+  ],
+  "173:f0bb86e9": [
+    {
+      "name": "Enhanced Scurry",
+      "key": "115:b6b63050"
+    }
+  ],
+  "110:561260b8": [
+    {
+      "name": "Enhanced Scurry",
+      "key": "115:b6b63050"
+    }
+  ],
+  "127:47efbe68": [
+    {
+      "name": "Primal",
+      "key": "152:d22d6e4f"
+    }
+  ],
+  "146:182d538e": [
+    {
+      "name": "Enhanced Primal",
+      "key": "127:47efbe68"
+    }
+  ],
+  "96:53ed665b": [
+    {
+      "name": "Steadfast",
+      "key": "129:ebade725"
+    }
+  ],
+  "110:a7a12abf": [
+    {
+      "name": "Enhanced Primal",
+      "key": "127:47efbe68"
+    }
+  ],
+  "248:0b59814f": [
+    {
+      "name": "Shadowborn",
+      "key": "264:efc81af7"
+    }
+  ],
+  "177:d9747cf0": [
+    {
+      "name": "Enhanced Shadowborn",
+      "key": "248:0b59814f"
+    }
+  ],
+  "244:dd4d33ad": [
+    {
+      "name": "Shrouded",
+      "key": "264:efc81af7"
+    }
+  ],
+  "145:12bb194e": [
+    {
+      "name": "Unpredictable Fighter",
+      "key": "168:13668b76"
+    }
+  ],
+  "114:d741e8cd": [
+    {
+      "name": "Enhanced Shadowborn",
+      "key": "248:0b59814f"
+    }
+  ],
+  "176:c3dd6906": [
+    {
+      "name": "Enhanced Tenacious",
+      "key": "206:d186d8bf"
+    }
+  ],
+  "206:d186d8bf": [
+    {
+      "name": "Tenacious",
+      "key": "185:9fbcdbf5"
+    }
+  ],
+  "105:ab9917be": [
+    {
+      "name": "Rapid Charge",
+      "key": "47:f6dcf878"
+    }
+  ],
+  "113:e659e96b": [
+    {
+      "name": "Enhanced Tenacious",
+      "key": "206:d186d8bf"
+    }
+  ],
+  "176:2c64437b": [
+    {
+      "name": "Enhanced Buccaneer",
+      "key": "161:a670cd11"
+    }
+  ],
+  "161:a670cd11": [
+    {
+      "name": "Buccaneer",
+      "key": "152:abd85139"
+    }
+  ],
+  "169:4538ba61": [
+    {
+      "name": "Brutal Gunner",
+      "key": "152:abd85139"
+    }
+  ],
+  "98:303edaef": [
+    {
+      "name": "Swift",
+      "key": "36:6f43ff1b"
+    }
+  ],
+  "113:769e3502": [
+    {
+      "name": "Enhanced Buccaneer",
+      "key": "161:a670cd11"
+    }
+  ],
+  "178:9b78760c": [
+    {
+      "name": "Enhanced Exotic Gear",
+      "key": "162:b893a802"
+    }
+  ],
+  "162:b893a802": [
+    {
+      "name": "Exotic Gear",
+      "key": "218:6c955f1d"
+    }
+  ],
+  "99:61d53975": [
+    {
+      "name": "Flying",
+      "key": "141:1cec8829"
+    }
+  ],
+  "115:7fd66e91": [
+    {
+      "name": "Enhanced Exotic Gear",
+      "key": "162:b893a802"
+    }
+  ],
+  "115:911ff2e4": [
+    {
+      "name": "Runner",
+      "key": "61:6c24d366"
+    }
+  ],
+  "173:fd0d9d13": [
+    {
+      "name": "Enhanced Runner",
+      "key": "115:911ff2e4"
+    }
+  ],
+  "102:b1911b18": [
+    {
+      "name": "Enhanced Runner",
+      "key": "115:911ff2e4"
+    }
+  ],
+  "169:8b407fcc": [
+    {
+      "name": "Reanimation",
+      "key": "277:900e67d4"
+    }
+  ],
+  "126:d9e84118": [
+    {
+      "name": "Cursed Undead",
+      "key": "104:0c9b390f"
+    }
+  ],
+  "153:949d5acc": [
+    {
+      "name": "Enhanced Cursed Undead",
+      "key": "126:d9e84118"
+    }
+  ],
+  "101:00759589": [
+    {
+      "name": "Teleport",
+      "key": "199:d32f9dd6"
+    }
+  ],
+  "117:0b6cecab": [
+    {
+      "name": "Enhanced Cursed Undead",
+      "key": "126:d9e84118"
+    }
+  ],
+  "177:cd6013e8": [
+    {
+      "name": "Grounded Protection",
+      "key": "154:3c882903"
+    }
+  ],
+  "114:b3825139": [
+    {
+      "name": "Grounded Protection",
+      "key": "154:3c882903"
+    }
+  ],
+  "246:706abb1d": [
+    {
+      "name": "Wild Veil",
+      "key": "264:efc81af7"
+    }
+  ],
+  "176:72ed1eaf": [
+    {
+      "name": "Enhanced Wild Veil",
+      "key": "246:706abb1d"
+    }
+  ],
+  "109:678d1c5a": [
+    {
+      "name": "Grounded Defense",
+      "key": "111:2d1e8216"
+    }
+  ],
+  "113:01df93b2": [
+    {
+      "name": "Enhanced Wild Veil",
+      "key": "246:706abb1d"
+    }
+  ]
+};
 if(typeof module==='object')module.exports=notes;
 })(globalThis);
 

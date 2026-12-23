@@ -32,7 +32,7 @@ const F=require('../src/core.js');
   const weapon=page.locator('.editor .weapon .ability').first();await weapon.focus();
   await page.locator('#ability-tooltip:not([hidden])').waitFor();assert.equal(await page.locator('#ability-tooltip-description').textContent(),'Description française de la capacité de l’arme.');
   await page.keyboard.press('Escape');
-  await page.locator('.editor .option .ability').first().hover();
+  const option=page.locator('.editor .option .ability').first();await option.scrollIntoViewIfNeeded();await option.hover();
   await page.locator('#ability-tooltip:not([hidden])').waitFor();assert.equal(await page.locator('#ability-tooltip-description').textContent(),'Description française de la capacité test.');
   await page.keyboard.press('Escape');
   await page.locator('[data-action="print"]').click();assert.ok(await page.locator('#print-visuals').isChecked());

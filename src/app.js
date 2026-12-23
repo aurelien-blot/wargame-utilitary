@@ -57,7 +57,13 @@ function showAbility(target){
  $('ability-tooltip-description').textContent=target.dataset.ruleDescription;
  $('ability-tooltip-note').textContent=target.dataset.ruleNote;
  tip.hidden=false;target.setAttribute('aria-describedby','ability-tooltip');
+ positionAbility();
+}
+function positionAbility(){
+ const target=tooltipTarget,tip=$('ability-tooltip');
+ if(!target?.isConnected){hideAbility();return}
  const r=target.getBoundingClientRect(),t=tip.getBoundingClientRect(),pad=12;
+ if(r.bottom<0||r.top>window.innerHeight||r.right<0||r.left>window.innerWidth){hideAbility();return}
  tip.style.left=Math.max(pad,Math.min(r.left,window.innerWidth-t.width-pad))+'px';
  const below=r.bottom+8,above=r.top-t.height-8;
  tip.style.top=Math.max(pad,below+t.height<=window.innerHeight-pad?below:(above>=pad?above:window.innerHeight-t.height-pad))+'px';
@@ -204,12 +210,12 @@ document.addEventListener('pointerover',event=>{const target=event.target.closes
 document.addEventListener('pointerout',event=>{const target=event.target.closest?.('.ability');if(target&&target===tooltipTarget&&!target.contains(event.relatedTarget))hideAbility()});
 document.addEventListener('focusin',event=>{const target=event.target.closest?.('.ability');if(target)showAbility(target)});
 document.addEventListener('focusout',event=>{if(tooltipTarget&&event.target===tooltipTarget)hideAbility()});
-document.addEventListener('scroll',()=>{if(tooltipTarget)hideAbility()},true);
+document.addEventListener('scroll',()=>{if(tooltipTarget)positionAbility()},true);
 document.addEventListener('error',event=>{
  const img=event.target;if(!img.matches?.('img[data-miniature]'))return;
  img.hidden=true;const fallback=img.parentElement?.querySelector('.miniature-unavailable');if(fallback)fallback.hidden=false;
 },true);
-window.addEventListener?.('resize',()=>{if(tooltipTarget)hideAbility()});
+window.addEventListener?.('resize',()=>{if(tooltipTarget)positionAbility()});
 document.addEventListener('click',async event=>{
  const ability=event.target.closest('.ability');if(ability){event.stopPropagation();showAbility(ability);return}
  hideAbility();const el=event.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,a=army(),id=el.dataset.id;

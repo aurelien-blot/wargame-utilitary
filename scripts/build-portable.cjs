@@ -9,7 +9,8 @@ let server=source('server.cjs').replace("require('./backend.cjs')","backend").re
 const script=`const core=(()=>{const module={exports:{}};\n${core}\nreturn module.exports})();\nconst backend=(()=>{const module={exports:{}};\n${backend}\nreturn module.exports})();\nif(process.argv.includes('--self-test')){const assert=require('node:assert/strict'); const b=core.normalizeBook({uid:'test',name:'Fictif',gameSystemId:5,units:[{id:'a',name:'Test',size:1,cost:20,quality:4,defense:4}],upgradePackages:[]});const a=core.newArmy();core.addUnit(a,b,b.units[0]);assert.equal(core.summarize(a).total,20);assert.ok(require('node:sea').getAsset('index.html','utf8').includes('Wargame Utilitary')); console.log('Autotest portable OK');}else{\nif(!process.argv.includes('--no-open'))process.argv.push('--open');\n${server}\n}`;
 const out=path.resolve(process.argv[2]||path.join(root,'release','Wargame-Utilitary-Portable.exe'));fs.mkdirSync(path.dirname(out),{recursive:true});
 const main=path.join(build,'main.cjs');fs.writeFileSync(main,script);
-const assets=Object.fromEntries(['index.html','style.css','core.js','fr.js','app.js'].map(n=>[n,path.join(root,'src',n)]));
+const assets=Object.fromEntries(['index.html','style.css','core.js','fr.js','fr-rules.js','app.js','battlefield.jpg'].map(n=>[n,path.join(root,'src',n)]));
 const config=path.join(build,'sea.json');fs.writeFileSync(config,JSON.stringify({main,output:out,disableExperimentalSEAWarning:true,assets,execArgvExtension:'none'},null,2));
 const result=cp.spawnSync(process.execPath,['--build-sea',config],{stdio:'inherit'});if(result.status!==0)process.exit(result.status??1);
 console.log('Portable : '+out);
+

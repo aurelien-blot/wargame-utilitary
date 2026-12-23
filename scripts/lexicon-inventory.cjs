@@ -12,5 +12,6 @@ catalog.commonRules.forEach(r=>add('rule',r.name));
 const counts=Object.fromEntries(Object.entries(sets).map(([k,v])=>[k,{total:v.size,reviewed:[...v].filter(s=>French.known(s)).length,missing:[...v].filter(s=>!French.known(s))}]));
 const descriptions=French.descriptions(catalog),descSet=new Set(descriptions),labels=French.collect(catalog).filter(x=>!descSet.has(x));const missingLabels=labels.filter(x=>!French.known(x));
 console.log('LABEL_COVERAGE '+JSON.stringify(counts));console.log('COVERAGE '+JSON.stringify({books:catalog.books.length,failures:catalog.failures.length,labels:labels.length,missingLabels,descriptions:descriptions.length,descriptionsWithoutTranslation:descriptions.filter(s=>!French.known(s)).length}));
-if(catalog.failures.length||missingLabels.length||Object.values(counts).some(x=>x.missing.length))process.exitCode=2;
+if(catalog.failures.length||missingLabels.length||Object.values(counts).some(x=>x.missing.length)||descriptions.some(s=>!French.known(s)))process.exitCode=2;
 })().catch(err=>{console.error(err);process.exitCode=1});
+

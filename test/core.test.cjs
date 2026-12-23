@@ -120,3 +120,16 @@ test('le lanceur exécute un pull fast-forward avant démarrage et préserve les
  assert.ok(logs.some(x=>x.includes('version existante')));
  assert.equal(updateRepository({cwd:'demo',exists:()=>false,run:()=>{throw Error('ne doit pas appeler Git')},log:()=>{}}),false);
 });
+
+test('les aides de jeu intégrées sont prioritaires et refusent une règle source modifiée',()=>{
+ const fr=require('../src/fr.js'),notes=require('../src/fr-rules.js');
+ assert.equal(Object.keys(notes).length,520);
+ assert.equal(fr.translate('AP'),'PA');
+ const source='Once a model has taken as many wounds as its Tough value, it is killed (remove from play).';
+ assert.equal(fr.quality(source),'game-aid');
+ assert.match(fr.describe(source,{[source]:'ancienne traduction'}),/retirez-la du jeu/);
+ assert.equal(fr.describe(source,{['manual:'+source]:'Texte personnel'}),'Texte personnel');
+ assert.equal(fr.ruleNote(source+' Nouveau.'),null);
+ assert.equal(F.lookupRule('AP(1)',{rules:[{name:'AP',description:'AP'}]},[{name:'AP',description:'Perforation.'}]).description,'Perforation.');
+});
+

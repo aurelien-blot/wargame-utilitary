@@ -68,3 +68,85 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 @media(max-width:760px){.top{height:auto;padding:10px 14px;gap:6px;flex-wrap:wrap}.brand strong{font-size:17px}.brand small{font-size:10px}.crest{width:36px;height:36px;font-size:22px}.sync-button{font-size:11px;padding:7px}.source{display:none}.shell{display:block}.sidebar{position:static;height:auto;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:7px}.side-head{display:flex;align-items:center}.new-army{grid-column:2}.sidebar #lists{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto}.litem{min-width:125px;width:auto}.side-bottom{display:flex;grid-column:1/-1;flex-wrap:wrap;margin:0;border:0;padding:0;gap:2px}.side-bottom .full{width:auto;font-size:10px}.side-bottom p{display:none}.main{padding:14px 10px}.hero-line{gap:9px}.hero-line>div:first-child{min-width:0}.title-input{font-size:27px}.points{width:100%;padding:10px 14px}.columns{grid-template-columns:1fr}.equipment-panel{grid-column:auto}.columns>.panel{min-height:0}.unit-list,.army-units,#editor-scroll{max-height:470px;min-height:0}.columns>.panel>.panel-head{min-height:58px}.faction-grid{grid-template-columns:1fr}.toolbar{gap:6px}.toolbar .row{gap:5px}.toolbar button{font-size:12px;padding:7px 9px}.overlay{padding:10px}.dialog{padding:17px}.miniature,.miniature-placeholder,.entry .miniature{width:55px;height:65px;flex-basis:55px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 }
+
+/* Dossier de campagne : gravure, cuir sombre, métal patiné et papier de terrain. */
+@media screen {
+:root{--bg:#191b22;--nav:#14171e;--paper:#f7ecd8;--ink:#352b24;--muted:#786652;--line:#c6ad86;--green:#8d3e36;--green2:#ead6bb;--gold:#caa46b;--danger:#ae3d37;--shadow:0 13px 28px #0b0c1450}
+body{background:radial-gradient(ellipse at 70% 0%,#35303a 0%,#191b22 65%);color:#e9dfce}
+button{border-radius:3px;min-height:34px}
+.top{height:62px;background:#171921;border-bottom:1px solid #6f563e;padding:0 22px;box-shadow:0 3px 16px #08090e66}
+.brand strong{font:700 22px Georgia,serif;color:#f1dfba;letter-spacing:.1px}.brand strong span{color:#d1ae72;font-weight:400}.brand small,.source{color:#ae9b7e}
+.crest{border:1px solid #c19a62;outline:1px solid #593c39;outline-offset:2px;background:linear-gradient(135deg,#8c463b,#3c282b);border-radius:2px;color:#f5d99e;box-shadow:inset 0 0 0 3px #38252b}
+.sync-button{background:#25262e;color:#dbc293;border:1px solid #75634b}.sync-button:hover{background:#343039}
+.shell{grid-template-columns:193px minmax(0,1fr);min-height:calc(100vh - 62px)}
+.sidebar{top:62px;height:calc(100vh - 62px);background:linear-gradient(110deg,#20222a,#14171e);border-right:1px solid #5c4c39;padding:22px 12px;box-shadow:4px 0 24px #11131a55}
+.side-head h2{font:700 17px Georgia,serif;color:#e1c18b;letter-spacing:.5px}
+.new-army{background:#caa46b;color:#262029;border-color:#e2c48b;border-radius:3px;box-shadow:inset 0 0 0 2px #b58d58}
+.new-army:hover{background:#ead19e}.litem{border-radius:2px;color:#d7cbb4}.litem.active{background:#34303a;border:1px solid #987447;box-shadow:inset 3px 0 #d3b276;color:#fff0ca}.litem small,.sidebar .muted,.side-bottom p{color:#ad9e88}.side-bottom .ghost{color:#d3c4ab}
+.main{padding:17px 19px 24px}
+.hero-line{position:relative;min-height:156px;padding:22px 25px;gap:16px;margin:0 0 14px;border:1px solid #9b7950;box-shadow:inset 0 0 0 3px #26232a75,0 5px 16px #0a0b1266;background:linear-gradient(90deg,#161923f5 0%,#171923a8 43%,#17192324 74%,#17192360 100%),url("battlefield.jpg") center 49% / cover no-repeat;border-radius:3px;color:#f8edd6}
+.title-input{font-size:37px;line-height:1.1;color:#fff0cf;text-shadow:0 2px 3px #05060a;letter-spacing:.3px;max-width:100%;border-radius:2px}
+.title-input:hover,.title-input:focus{background:#1f202ac9;border-color:#a68455;color:#fff1d1}
+.hero-line .field label{color:#e4c89e}.hero-line .field input{background:#181b26c9;color:#fff0d2;border:1px solid #a4865d;border-radius:2px}
+.points{min-width:215px;background:linear-gradient(130deg,#171b24e8,#2f2531e0);border:1px solid #b18c55;box-shadow:inset 0 0 0 2px #15171f,0 8px 15px #0a0b1455;color:#f8e2b0;border-radius:2px}
+.points-main{font-family:Georgia,serif;font-size:34px;letter-spacing:0}.points-main small,.points .muted{color:#e0c6a0}.progress{height:5px;background:#6e584855}.progress span{background:#d7b779}
+.toolbar .outline,.toolbar .ghost,.toolbar .danger{background:#272832;color:#e4d2b7;border:1px solid #685641}.toolbar .ghost:hover,.toolbar .outline:hover{background:#3c3340}.toolbar .danger{color:#f0aaa0;border-color:#875b57}
+.primary{background:#943e37;color:#fff0db;border:1px solid #b86b54;box-shadow:inset 0 0 0 1px #632e2e}.primary:hover{background:#af5143}
+.validation{background:#262a30;color:#e5e0d4;border:1px solid #4d624f;border-left:4px solid #81aa81;border-radius:2px;padding:9px 13px;margin-bottom:13px}.validation.invalid{background:#382a30;border-color:#a56849}.validation-head strong{color:#e3dbbe}.validation .muted,.validation-settings{color:#bdbaa9}
+.limits{gap:5px;margin:6px 0 2px}.limits span{color:#d4c8b5;background:#191d25;border:1px solid #4b4541;border-radius:2px;padding:3px 7px}.limits b{color:#f3d6a0}.violations{color:#f2bfa5}.validation-settings summary{color:#c7bcac}
+.columns{gap:12px;align-items:stretch}
+.columns>.panel{background:#f5ead3;color:var(--ink);border:1px solid #a38659;border-radius:3px;box-shadow:0 10px 22px #06081055}
+.columns>.panel>.panel-head{min-height:62px;padding:11px 14px 10px;background:linear-gradient(105deg,#e8d4af,#f2e5cb);border-bottom:2px solid #ad8759;position:relative}
+.panel h2{font:700 23px Georgia,serif;letter-spacing:.1px;color:#513326}
+.panel-head .muted{color:#81715b}
+.columns>.army-panel{background:#262832;border-color:#9a784f;color:#e8dfcf}
+.columns>.army-panel>.panel-head{background:linear-gradient(100deg,#302d37,#252730);border-color:#9d7a4e}
+.army-panel h2{color:#f0d19d}.army-panel .muted{color:#bead98}.army-total{font:700 20px Georgia,serif;color:#e3c28b}
+.recruit-tools{background:#ede0c6;border-bottom:1px solid #c3aa80;padding:10px 11px 7px}
+.search,.filter-row select,.field input,textarea{background:#fff8e8;color:#483629;border:1px solid #c2a77e;border-radius:3px}
+.filter-row select,.hero-filter{color:#604938}.icon-button{background:#f5e6cb;color:#84463a;border:1px solid #b28a5e;border-radius:3px}.icon-button:hover{background:#e6cfa9}
+.unit-list,.army-units,#editor-scroll{scrollbar-color:#ab8b62 transparent;max-height:calc(100vh - 444px);padding:8px}
+.army-units,#editor-scroll{max-height:calc(100vh - 357px)}
+.recruit,.entry{border:1px solid #cbb693;background:#faefd9;border-radius:2px;padding:9px 7px;box-shadow:0 2px 4px #5d432b0e}
+.recruit:hover{background:#fff5dd;border-color:#9e754d}.name{color:#493127;font-weight:750}
+.stats{color:#786652}.stats b{border-radius:2px;background:#e9dbc1;color:#574537;font-size:11px}
+.cost{color:#874536}.plus{border:1px solid #a4674a;background:#873f34;box-shadow:none;border-radius:3px}.plus:hover{background:#ad5845}
+.miniature,.entry .miniature,.miniature-placeholder{background:linear-gradient(145deg,#e9d5ae,#e6dac0);border-color:#bfa276;border-radius:2px;color:#a58a62}.miniature:hover{background:#f1deb7;border-color:#906f41}
+.miniature.large,.miniature-placeholder.large{border-radius:2px}
+.army-panel .entry{background:#30313d;border-color:#5e5145;margin-bottom:6px}.army-panel .entry:hover{background:#39343e;border-color:#a98a5e}.army-panel .entry.selected{background:#493a3b;border:2px solid #d8ae73;padding:8px 6px;box-shadow:inset 3px 0 #d8ae73}
+.army-panel .name{color:#f6e9cc}.army-panel .stats{color:#c1b39b}.army-panel .stats b{background:#4c4141;color:#f3dbb5}.army-panel .cost{color:#e7bf83}
+.army-panel .entry-action button{color:#f2d5aa;background:#4e3c39;border:1px solid #81634c;border-radius:2px}.army-panel .empty{background:#23252c;border-color:#746046;color:#d5c4aa}
+.empty{background:#f1e4ca;border:1px dashed #af8f65;border-radius:2px;color:#765e43}
+.intro{border:1px solid #a58352;min-height:440px;background:linear-gradient(#151820a1,#161922ed),url("battlefield.jpg") center/cover;color:#efdebb}.intro h2{color:#f9dfad}.intro .outline{color:#f0d7b0;background:#282833;border-color:#9a784f}
+.editor-heading{border-color:#c9aa80}.editor-title{font:700 20px Georgia,serif;color:#57392d}.editor h3,.section h4{color:#704c32}.weapon{background:#eaddc2;border-left:2px solid #aa885e;border-radius:2px;color:#483526}.section{background:#ecddbd;border:1px solid #c5a677;border-radius:2px}.option,.option:first-of-type{background:#fff1d5;border:1px solid #cfb78e;border-radius:2px}.option.chosen{background:#e7d0a0;border-color:#9b7447}.option.unavailable{background:#e6dcc9;color:#877b68}
+.ability{background:#e8d5b2;color:#6a4932;border-color:#c6aa7e;border-radius:2px}.ability:hover,.ability:focus-visible{background:#f0d49f;border-color:#a47a46;color:#4a3020;outline-color:#b28454}
+.ability-tooltip{background:#242631;border:1px solid #c09b68;color:#f6ead6;box-shadow:0 9px 25px #080a125f;border-radius:3px}.ability-tooltip strong{color:#f1cf95;font-family:Georgia,serif}.ability-tooltip small{color:#bfb39c}
+.spellbook{padding:10px;background:#e9d8bb;border:1px solid #af8f65;border-left:3px solid #82524c;margin:8px 0}.spellbook summary{font-weight:700;color:#704735;cursor:pointer}
+.dialog{background:#f6ead3;color:#423126;border:1px solid #c19b63;border-radius:3px;box-shadow:0 25px 80px #0a0d18b0}.dialog h2{color:#6a4232}.dialog .footer{border-color:#c7b08a}.dialog .outline,.editor .outline{background:#f8ebd0;color:#624732;border-color:#ad8959}.faction-grid label{background:#fcf0d8;border-color:#c5ab80;border-radius:3px}.faction-grid label:has(input:checked){background:#e8d1a5;border-color:#9d744b}.language-status>div{background:#e8d5b2;border-color:#c7a87a;border-radius:3px}.language-status strong{color:#793f36}.language-status span{color:#6b563e}
+.toast{background:#292934;border:1px solid #c59c61;color:#f2dfbb;border-radius:3px}
+@media(max-width:1250px){.shell{grid-template-columns:172px minmax(0,1fr)}.main{padding:15px 13px}}
+@media(max-width:1179px){.unit-list,.army-units,#editor-scroll{max-height:520px}.equipment-panel #editor-scroll{max-height:none}}
+@media(max-width:760px){.top{height:auto;padding:10px 12px}.brand strong{font-size:19px}.sidebar{height:auto;padding:10px}.shell{display:block}.main{padding:12px 9px}.hero-line{padding:14px;background-position:60% center}.title-input{font-size:29px}.points{min-width:0}.columns{gap:11px}.unit-list,.army-units,#editor-scroll{max-height:470px}.panel h2{font-size:21px}}
+}
+/* Tableau A4 compact : hauteur de ligne déterminée par le contenu, pas par une carte. */
+.battle-sheet-compact .battle-header{padding-bottom:1.3mm;margin-bottom:1mm;border-bottom:1.5pt solid #614a36}
+.battle-sheet-compact .battle-header h1{font-size:18pt;margin:.3mm 0 .7mm}
+.battle-sheet-compact .battle-kicker{font-size:7pt;color:#7b5c3d}
+.battle-sheet-compact .battle-total strong{font-size:19pt;color:#5c362b}
+.battle-sheet-compact .battle-warning{padding:1mm 2mm;margin:0 0 1.5mm}.battle-sheet-compact .battle-warning ul{margin:.4mm 0}.battle-sheet-compact .battle-warning li{font-size:7.5pt}
+.battle-sheet-compact .battle-ok{padding:.8mm 0 1.5mm}
+.battle-roster{border-collapse:collapse;table-layout:fixed;width:100%;font-size:8.2pt;line-height:1.2;margin-bottom:2mm;color:#2b2824}
+.battle-roster thead{display:table-header-group;background:#e7dccb;color:#523d2e}
+.battle-roster th{font-size:7pt;text-align:left;vertical-align:bottom;padding:1.3mm 1mm;border:1px solid #b3a38d}
+.battle-roster td{padding:1.3mm 1mm;vertical-align:top;border:1px solid #c6bdb0;overflow-wrap:anywhere}
+.battle-roster tr{break-inside:avoid}.battle-roster tbody tr:nth-child(even){background:#f8f5ee}
+.battle-roster td:first-child b{font-size:9pt;color:#51382e}.battle-roster small{display:block;font-size:7.2pt;margin-top:.5mm;color:#655c52}
+.battle-roster-stats{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.roster-weapon+.roster-weapon,.roster-items{margin-top:.7mm}.roster-items{color:#554c42}
+.battle-roster .wound-label{display:none}.battle-roster .wound-row{gap:.6mm;margin:0 0 .4mm;min-height:2.7mm}.battle-roster .wound-row>span{font-size:6.5pt;width:auto;min-width:2.7mm}
+.battle-roster .wound-cells{gap:.45mm}.battle-roster .wound-box{width:2.65mm;height:2.65mm;border-color:#584f45}
+.battle-roster .battle-miniature{width:8mm;height:10mm;flex:0 0 8mm}
+.battle-sheet-compact .battle-glossary{margin-top:2mm}.battle-sheet-compact .battle-glossary h2{font-size:9pt;color:#614a36;padding-bottom:.7mm;margin:0 0 1mm}
+.battle-sheet-compact .battle-defs{columns:2;column-gap:4mm;font-size:8.2pt;line-height:1.2}.battle-sheet-compact .battle-def{margin-bottom:1mm}.battle-sheet-compact .battle-def b{font-size:8.3pt;color:#543a2d}.battle-sheet-compact .battle-def p{display:inline;margin:0;line-height:1.2}.battle-sheet-compact .battle-def p:before{content:" — "}
+.battle-sheet-compact .battle-foot{margin-top:1.5mm;padding-top:1mm;font-size:6.8pt}
+

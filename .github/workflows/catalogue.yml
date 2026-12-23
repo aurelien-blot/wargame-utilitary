@@ -38,13 +38,17 @@ jobs:
           "$RUNNER_TEMP/print-test/node_modules/.bin/playwright" install --with-deps chromium
           sudo apt-get install -y -qq poppler-utils
           export NODE_PATH="$RUNNER_TEMP/print-test/node_modules"
-          node -e 'const {chromium}=require("playwright"); (async()=>{const b=await chromium.launch(); const p=await b.newPage(); await p.goto("file://"+require("path").resolve("build-preview/preview.html")); await p.pdf({path:"build-preview/preview.pdf",format:"A4",printBackground:true,preferCSSPageSize:true}); await b.close()})().catch(e=>{console.error(e);process.exit(1)})'
+          node -e 'const {chromium}=require("playwright"); (async()=>{const b=await chromium.launch(); const p=await b.newPage(); for(const n of ["preview","preview-dense","preview-detailed"]){await p.goto("file://"+require("path").resolve("build-preview/"+n+".html")); await p.pdf({path:"build-preview/"+n+".pdf",format:"A4",printBackground:true,preferCSSPageSize:true})} await b.close()})().catch(e=>{console.error(e);process.exit(1)})'
           pdfinfo build-preview/preview.pdf | grep -E 'Pages:|Page size:'
-          pdftoppm -f 1 -l 1 -scale-to 900 -png build-preview/preview.pdf build-preview/preview
-          echo 'PREVIEW_BEGIN'
-          base64 -w 3000 build-preview/preview-1.png
-          echo 'PREVIEW_END'
+          pdfinfo build-preview/preview-dense.pdf | grep -E 'Pages:|Page size:'
+          test "$(pdfinfo build-preview/preview-dense.pdf | awk '/^Pages:/ {print $2}')" = 1
+          for n in preview preview-dense preview-detailed; do
+            pdftoppm -f 1 -l 1 -scale-to 1300 -png "build-preview/$n.pdf" "build-preview/$n"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: Fiche-de-demonstration
-          path: build-preview/preview.pdf
+          path: |
+            build-preview/*.pdf
+            build-preview/*.png
+

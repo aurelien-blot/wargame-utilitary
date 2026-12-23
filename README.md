@@ -76,3 +76,11 @@ npm run portable
 Alternative locale sans mise à jour : `node server.cjs --open`. Le mode navigateur et le portable autonome utilisent la boîte de dialogue d'impression pour le PDF (choisir Enregistrer au format PDF). Le dossier de stockage est distinct de celui d'Electron. Pour la variante Electron, installer les dépendances avec `npm install`, puis `npm run desktop` ou `npm run portable:electron`.
 
 La suite de tests utilise uniquement des exemples fictifs. Le diagnostic facultatif `node scripts/live-check.cjs` contacte Army Forge et affiche les nombres de livres, de profils et de configurations non interprétées sans sauvegarder de catalogue.
+
+## Version 0.6.0 — carnet de campagne
+
+- **520 aides de jeu françaises intégrées** (capacités et sorts du catalogue de référence du 23 décembre 2026), rédigées sous forme de notes de jeu originales et non officielles. L’empreinte du texte source sert de clé : une règle modifiée ou inconnue est signalée au lieu de recevoir une ancienne description. Les corrections manuelles restent prioritaires. Ni traduction automatique ni téléchargement d’un modèle n’est nécessaire pour les entrées connues. Les nombres de couverture sont vérifiés par le diagnostic de lexique ; la vérification sémantique exhaustive de chaque interaction reste distincte de ce diagnostic.
+- Survol ou focus des capacités et du grimoire des lanceurs de sorts ; les notes sont également utilisées dans le PDF.
+- Tableau A4 compact avec armes, coût, Q/D/R, équipements et cases de blessures, regroupement des exemplaires identiques. Les images sont facultatives (désactivées par défaut) et le détail des règles et sorts est imprimable ou non. Les fiches détaillées restent disponibles.
+- Interface originale de carnet de campagne avec une illustration de paysage fantastique créée pour ce projet, sans reproduire l’interface ni les illustrations d’Army Forge.
+

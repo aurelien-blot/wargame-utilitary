@@ -2135,9 +2135,13 @@ function reviewed(s,depth=0){
 }
 const reviewCache=new Map();
 function cachedReview(v){if(!reviewCache.has(v)){if(reviewCache.size>=20000)reviewCache.clear();reviewCache.set(v,reviewed(v))}return reviewCache.get(v)}
+const ruleNotes=typeof module==='object'&&module.exports?require('./fr-rules.js'):root.FrenchRuleNotes??{};
+function descriptionKey(value){const s=String(value??'').trim();let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return s.length+':'+(h>>>0).toString(16).padStart(8,'0')}
+const ruleNote=s=>ruleNotes[descriptionKey(s)]??null;
 function quality(s,custom={}){
  const v=String(s??'');if(Object.hasOwn(custom,'manual:'+v))return 'manual';
  if(cachedReview(v)!==null)return 'reviewed';
+ if(ruleNote(v)!==null)return 'game-aid';
  if(Object.hasOwn(custom,v)&&typeof custom[v]==='string'&&custom[v].trim())return 'local';
  return 'missing';
 }
@@ -2145,9 +2149,11 @@ function known(s,custom={}){return quality(s,custom)!=='missing'}
 function translate(s,custom={}){
  const text=String(s??'');if(Object.hasOwn(custom,'manual:'+text))return custom['manual:'+text];
  const result=cachedReview(text);if(result!==null)return result;
+ const note=ruleNote(text);if(note!==null)return note;
  if(Object.hasOwn(custom,text)&&typeof custom[text]==='string'&&custom[text].trim())return custom[text];
  return text;
 }
+function describe(s,custom={}){const text=String(s??'');return Object.hasOwn(custom,'manual:'+text)?custom['manual:'+text]:ruleNote(text)??translate(text,custom)}
 // Le traducteur du navigateur reçoit des phrases complètes. Ne jamais
 // accepter une traduction qui modifie les nombres, dés ou bonus de la règle.
 const numbers=s=>String(s).replace(/[−–]/g,'-').match(/[+-]?\d+(?:[.,]\d+)?/g)?.map(n=>n.replace(',','.'))??[];
@@ -2172,6 +2178,7 @@ function collect(catalog,armies=[]){
  for(const r of catalog.commonRules??[]){add(r.name);add(r.description)}
  return [...values];
 }
-root.French={translate,exact,known,collect,quality,reviewed,descriptions,validateDescription,contextualDescription};
+root.French={translate,describe,ruleNote,exact,known,collect,quality,reviewed,descriptions,validateDescription,contextualDescription};
 if(typeof module==='object')module.exports=root.French;
 })(globalThis);
+

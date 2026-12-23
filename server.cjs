@@ -4,8 +4,8 @@ const {makeStore,synchronize,makeImageCache}=require('./backend.cjs');
 const root=path.join(__dirname,'src'),dir=process.env.WARGAME_DATA_DIR||path.join(os.homedir(),'AppData','Local','Wargame-Utilitary');
 const store=makeStore(dir);
 const imageCache=makeImageCache(dir);
-const files={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/core.js':'core.js','/fr.js':'fr.js','/style.css':'style.css'};
-const type={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
+const files={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/core.js':'core.js','/fr.js':'fr.js','/fr-rules.js':'fr-rules.js','/style.css':'style.css','/battlefield.jpg':'battlefield.jpg'};
+const type={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.jpg':'image/jpeg'};
 let busy=false;
 const port=Number(process.env.WARGAME_PORT||38471);
 const server=http.createServer(async(req,res)=>{
@@ -39,3 +39,4 @@ server.listen(port,'127.0.0.1',()=>{
  }
 });
 server.on('error',e=>{console.error(e.message);process.exitCode=1});
+

@@ -29,3 +29,24 @@ test('les remplacements conditionnels s’appliquent uniquement après acquisiti
 test('le choix « up to » permet plusieurs figurines sans dépasser le nombre autorisé',()=>{const raw=fixture();raw.upgradePackages[0].sections.push({uid:'drones',label:'Upgrade up to two models with one each',variant:'upgrade',affects:{type:'up to',value:2},select:{type:'exactly',value:1},model:true,options:[{uid:'a',label:'Drone A',cost:5,gains:[{type:'ArmyBookWeapon',name:'Drone A',attacks:1,count:1}]},{uid:'b',label:'Drone B',cost:10,gains:[{type:'ArmyBookWeapon',name:'Drone B',attacks:1,count:1}]}]});const u=F.normalizeBook(raw).units[0];let picks=F.changeSelection(u,{},'drones','a',1);picks=F.changeSelection(u,picks,'drones','b',1);assert.throws(()=>F.changeSelection(u,picks,'drones','b',2));const p=F.compile(u,picks);assert.equal(p.cost,75);assert.equal(p.weapons.find(w=>w.name==='Drone A').count,1);assert.equal(p.weapons.find(w=>w.name==='Drone B').count,1)});
 test('les pluriels irréguliers des cibles correspondent sans confondre des armes différentes',()=>{assert.equal(F.matchTarget('Throwing Knives','Throwing Knife'),true);assert.equal(F.matchTarget('Poisoned Knives','Poisoned Knife'),true);assert.equal(F.matchTarget('Heavy Tusks','Heavy Tusk'),true);assert.equal(F.matchTarget('Dual Hand Weapons','Hand Weapon'),false)});
 test('stockage local atomique et sauvegardes successives sans perte',async()=>{const dir=await fs.mkdtemp(path.join(os.tmpdir(),'wargame-test-'));try{const store=makeStore(dir);assert.equal((await store.get()).armies.length,0);await Promise.all([store.update({armies:[{id:'x'}]}),store.update({translations:{a:'b'}})]);const d=await store.get();assert.equal(d.armies[0].id,'x');assert.equal(d.translations.a,'b')}finally{await fs.rm(dir,{recursive:true,force:true})}});
+
+test('composition v3.6.1 à 300 et 600 pts : seuils du document officiel',()=>{
+ const make=(id,name,cost,size,rules)=>({id,name,cost,size,quality:4,defense:5,upgrades:[],rules:rules.map(name=>({name})),weapons:[],items:[]});
+ const raw={uid:'rules',gameSystemId:5,versionString:'test',name:'Faction fictive',units:[make('h','Chef',80,1,['Hero','Tough(9)']),make('u','Soldat',35,1,['Tough(3)']),make('m','Monstre',120,1,['Tough(30)']),make('g','Groupe',90,3,['Tough(3)'])],upgradePackages:[]};
+ const b=F.normalizeBook(raw),a=F.newArmy('300',300);F.addUnit(a,b,b.units[0]);F.addUnit(a,b,b.units[1]);F.addUnit(a,b,b.units[1]);
+ let v=F.summarize(a).validation;assert.deepEqual(v.limits,{heroes:1,copies:2,unitPoints:105,units:5,tough:30});assert.equal(v.totalTough,15);assert.equal(v.valid,true);
+ F.addUnit(a,b,b.units[0]);F.addUnit(a,b,b.units[1]);F.addUnit(a,b,b.units[2]);
+ v=F.summarize(a).validation;for(const code of ['budget','heroes','copies','units','unitPoints','tough','monsters'])assert.ok(v.issues.some(i=>i.code===code),code);
+ a.budget=600;a.monsters=true;v=F.summarize(a).validation;assert.deepEqual(v.limits,{heroes:2,copies:3,unitPoints:210,units:10,tough:60});assert.equal(v.valid,true);
+ a.budget=300;a.forceOrg=false;assert.deepEqual(F.summarize(a).validation.issues.map(i=>i.code),['budget']);
+});
+test('les unités uniques comptent aussi comme héros ; la règle monstres utilise les seuils convertis',()=>{
+ const raw={...fixture(),units:[{id:'unique',name:'Héros unique fictif',size:1,cost:45,quality:4,defense:4,rules:['Unique Hero','Tough(9)'],weapons:[],upgrades:[]},{id:'normal',name:'Fictif',size:1,cost:45,quality:4,defense:4,rules:['Tough(9)'],weapons:[],upgrades:[]},{id:'large',name:'Grand fictif',size:1,cost:45,quality:4,defense:4,rules:['Tough(18)'],weapons:[],upgrades:[]}]};
+ const b=F.normalizeBook(raw),a=F.newArmy('Test',600);
+ F.addUnit(a,b,b.units[0]);F.addUnit(a,b,b.units[0]);F.addUnit(a,b,b.units[1]);F.addUnit(a,b,b.units[2]);
+ const s=F.summarize(a);assert.equal(s.validation.heroes,2);assert.equal(s.validation.issues.filter(i=>i.code==='monsters').length,1);assert.ok(s.validation.issues.some(i=>i.code==='unique'));
+});
+test('le lexique préserve les valeurs chiffrées et collecte les descriptions et sorts',()=>{
+ const fr=require('../src/fr.js');assert.equal(fr.translate('Tough(9)'), 'Résistance(9)');assert.equal(fr.translate('Ferocious'),'Féroce');assert.equal(fr.translate('Iron Guard'),'Garde de fer');assert.ok(fr.known('Tough(9)'));assert.ok(!fr.known('Unknown spell text'));
+ const b=F.normalizeBook({...fixture(),spells:[{name:'Test Spell',threshold:2,effect:'One test effect'}],specialRules:[{name:'Test Rule',description:'One test description'}]});const all=fr.collect({books:[b],commonRules:[]});assert.ok(all.includes('One test effect'));assert.ok(all.includes('One test description'));assert.ok(all.includes('Spear'));
+});

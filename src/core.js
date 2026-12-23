@@ -5,6 +5,9 @@ const arr=x=>Array.isArray(x)?x:[], asId=x=>String(typeof x==='object'&&x!==null
 const uid=()=>globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+Math.random().toString(36).slice(2);
 const clone=x=>JSON.parse(JSON.stringify(x));
 const ruleName=r=>typeof r==='string'?r:(r?.label??(r?.rating!=null?`${r.name}(${r.rating})`:r?.name??''));
+const baseRule=r=>String(r??'').replace(/\s*\([^)]*\)\s*$/,'').trim().toLowerCase();
+const hasRule=(rules,name)=>arr(rules).some(r=>baseRule(r)===name.toLowerCase());
+function toughness(rules){const values=arr(rules).map(r=>String(r).match(/^Tough\s*\(\s*(\d+)\s*\)/i)).filter(Boolean).map(m=>Number(m[1]));return values.length?Math.max(...values):1}
 const weapon=w=>({id:asId(w),weaponId:w.weaponId??null,name:String(w.name??w.label??'?'),genericName:w.genericName??null,count:number(w.count)??1,range:w.range??0,attacks:w.attacks??'?',attacksMultiplier:w.attacksMultiplier??null,rules:arr(w.specialRules??w.rules).map(ruleName),originalCount:number(w.originalCount)??number(w.count)??1});
 const gain=g=>({type:g.type??(g.attacks!=null?'ArmyBookWeapon':'ArmyBookRule'),name:g.name??g.label??'?',label:g.label??ruleName(g),count:number(g.count)??1,weapon:g.type==='ArmyBookWeapon'||g.attacks!=null?weapon(g):null,content:arr(g.content).map(gain),bases:g.bases??null});
 function normalizeBook(raw){
@@ -114,11 +117,45 @@ function compile(unit,selections={}){
  }
  for(const {s,o} of remaining)warnings.push('Équipement préalable indisponible : '+s.targets.join(' / ')+' ('+o.label+')');
  for(const key of Object.keys(selections))if(!unit.sections.some(s=>s.id===key))warnings.push('Groupe devenu indisponible : '+key);
- return {cost,size:unit.size,quality:unit.quality,defense:unit.defense,weapons:weapons.filter(w=>w.count>0),items:items.filter(i=>i.count>0),rules:[...new Set(rules.filter(Boolean))],picks,warnings};
+ return {cost,size:unit.size,quality:unit.quality,defense:unit.defense,weapons:weapons.filter(w=>w.count>0),items:items.filter(i=>i.count>0),rules:[...new Set(rules.filter(Boolean))],picks,warnings,toughness:toughness(rules),hero:hasRule(rules,'Hero')||hasRule(rules,'Unique Hero')};
 }
-const newArmy=(name='Nouvelle armée',budget=600)=>({id:uid(),name,budget,player:'',books:[],units:[],createdAt:new Date().toISOString()});
+const newArmy=(name='Nouvelle armée',budget=300)=>({id:uid(),name,budget,player:'',books:[],units:[],forceOrg:true,monsters:false,createdAt:new Date().toISOString()});
 const addUnit=(army,book,unit)=>{if(!army.books.some(b=>b.id===book.id&&b.version===book.version))army.books.push(clone(book));const entry={id:uid(),bookId:book.id,bookVersion:book.version,unitId:unit.id,alias:'',selections:{}};army.units.push(entry);return entry};
 const getUnit=(army,entry)=>{const book=army.books.find(b=>b.id===entry.bookId&&b.version===entry.bookVersion);return {book,unit:book?.units.find(u=>u.id===entry.unitId)}};
-function summarize(army){const entries=army.units.map(entry=>{const {book,unit}=getUnit(army,entry);return {entry,book,unit,profile:unit?compile(unit,entry.selections):null}});return {entries,total:entries.reduce((s,x)=>s+(x.profile?.cost??0),0),models:entries.reduce((s,x)=>s+(x.profile?.size??0),0),warnings:entries.flatMap(x=>x.profile?.warnings??['Profil manquant'])}}
-return {normalizeBook,compile,newArmy,addUnit,getUnit,summarize,changeSelection,candidateSelection,selectionLimit,availableQuantity,maxForSection,uid,clone,matchTarget,ruleName};
+// Formules du jeu v3.6.1. Les limites se calculent sur le format convenu,
+// et non sur le coût de la liste en cours, afin qu'un dépassement ne les relève pas.
+const FORCE_ORG={version:'3.6.1',heroStep:300,copyStep:300,maxUnitShare:.35,unitStep:60,toughStep:30,toughPerStep:3};
+function validateArmy(army,entries,total,models){
+ const budget=Number(army.budget)||0,enabled=army.forceOrg!==false,monsters=army.monsters===true;
+ const heroes=entries.filter(e=>e.profile?.hero).length,totalTough=entries.reduce((n,e)=>n+(e.profile?e.profile.toughness*e.profile.size:0),0);
+ const limits={heroes:Math.floor(budget/FORCE_ORG.heroStep),copies:1+Math.floor(budget/FORCE_ORG.copyStep),unitPoints:Math.floor(budget*35/100),units:Math.floor(budget/FORCE_ORG.unitStep),tough:FORCE_ORG.toughPerStep*Math.floor(budget/FORCE_ORG.toughStep)};
+ const issues=[],push=(code,message,extra={})=>issues.push({code,message,...extra});
+ if(total>budget)push('budget',`Budget dépassé de ${total-budget} pts (${total}/${budget}).`);
+ const groups=new Map();
+ for(const {entry,book,unit,profile} of entries){
+  if(!profile||!unit){push('missing','Profil manquant : impossible de vérifier cette unité.',{entryId:entry.id});continue}
+  const key=book.id+'@'+unit.id;
+  if(!groups.has(key))groups.set(key,{entry,book,unit,count:0,unique:false});
+  const group=groups.get(key);group.count++;group.unique ||= hasRule(profile.rules,'Unique Hero');
+  if(enabled&&profile.cost>limits.unitPoints)push('unitPoints',`${entry.alias||unit.name} : ${profile.cost} pts, au-delà du maximum de ${limits.unitPoints} pts par unité (35 %).`,{entryId:entry.id,unitName:unit.name});
+  // La skirmification filtre les valeurs AoF (9/6) AVANT de tripler Tough.
+  // Les profils Skirmish fournis par l'API portent déjà les valeurs 27/18.
+  if(!monsters&&((profile.hero?profile.toughness>=27:profile.toughness>=18)||hasRule(profile.rules,'Aircraft')||hasRule(profile.rules,'Artillery')))push('monsters',`${entry.alias||unit.name} : nécessite l’option Monstres et véhicules.`,{entryId:entry.id,unitName:unit.name});
+  for(const message of profile.warnings)push('configuration',`${entry.alias||unit.name} : ${message}`,{entryId:entry.id,unitName:unit.name});
+ }
+ if(enabled&&heroes>limits.heroes)push('heroes',`${heroes} héros : maximum ${limits.heroes} pour ${budget} pts (1/300 pts).`);
+ if(enabled&&entries.length>limits.units)push('units',`${entries.length} unités : maximum ${limits.units} pour ${budget} pts (1/60 pts).`);
+ if(enabled&&totalTough>limits.tough)push('tough',`Résistance totale ${totalTough} : maximum ${limits.tough} pour ${budget} pts (3/30 pts).`);
+ for(const g of groups.values()){
+  if(enabled&&g.count>limits.copies)push('copies',`${g.unit.name} : ${g.count} exemplaires, maximum ${limits.copies} (1 + 1/300 pts).`,{unitName:g.unit.name});
+  if(g.unique&&g.count>1)push('unique',`${g.unit.name} : ce héros unique ne peut être choisi qu’une fois.`,{unitName:g.unit.name});
+ }
+ return {enabled,monsters,heroes,totalTough,limits,issues,valid:issues.length===0};
+}
+function summarize(army){
+ const entries=army.units.map(entry=>{const {book,unit}=getUnit(army,entry);return {entry,book,unit,profile:unit?compile(unit,entry.selections):null}});
+ const total=entries.reduce((s,x)=>s+(x.profile?.cost??0),0),models=entries.reduce((s,x)=>s+(x.profile?.size??0),0);
+ return {entries,total,models,warnings:entries.flatMap(x=>x.profile?.warnings??['Profil manquant']),validation:validateArmy(army,entries,total,models)};
+}
+return {normalizeBook,compile,newArmy,addUnit,getUnit,summarize,changeSelection,candidateSelection,selectionLimit,availableQuantity,maxForSection,uid,clone,matchTarget,ruleName,baseRule,hasRule,toughness,validateArmy,FORCE_ORG};
 });

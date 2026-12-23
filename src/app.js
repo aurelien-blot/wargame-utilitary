@@ -7,7 +7,7 @@ const tr=s=>window.French.translate(s,state.translations);
 const label=s=>`<span title="${attr(s)}">${esc(tr(s))}</span>`;
 const bookKey=b=>b.id+'@'+b.version;
 const budget=n=>Number.isFinite(Number(n))?Number(n):0;
-let state={catalog:{books:[],commonRules:[]},armies:[],translations:{}},current=null,activeEntry=null,filter='',factionFilter='all',busy=false,importType='',saveTimer,modalMode='';
+let state={catalog:{books:[],commonRules:[]},armies:[],translations:{}},current=null,activeEntry=null,filter='',factionFilter='all',busy=false,importType='',saveTimer,modalMode='',translating=false,stopTranslation=false;
 const api=window.desktop??{
  getState:()=>fetch('/api/state').then(r=>r.json()),
  saveState:p=>post('/api/state',p),
@@ -26,9 +26,34 @@ function hideModal(){modalMode='';$('modal').hidden=true}
 function modalFooter(primary,action){return `<div class="footer"><button class="outline" data-action="close">Annuler</button><button class="primary" data-action="${action}">${primary}</button></div>`}
 function confirmDialog(title,body,action){showModal(`<h2>${esc(title)}</h2><p>${esc(body)}</p>${modalFooter('Confirmer',action)}`)}
 function sourceText(){const c=state.catalog;return busy?'Téléchargement des armées…':c.books.length?`${c.books.filter(b=>b.units.length).length}/${c.expected??c.books.length} factions jouables · ${c.books.reduce((n,b)=>n+b.units.length,0)} profils · ${c.updatedAt?'MAJ '+new Date(c.updatedAt).toLocaleDateString('fr-CA'):'import local'}`:'Catalogue local vide'}
+const translationTerms=()=>window.French.collect(state.catalog,state.armies);
+const translationMissing=()=>translationTerms().filter(s=>!window.French.known(s,state.translations));
+function translationDialog(){
+ const terms=translationTerms(),missing=translationMissing();
+ showModal(`<h2>Catalogue en français</h2><p>${terms.length-missing.length} / ${terms.length} textes couverts par le lexique et les traductions locales.</p><p>Le traducteur intégré à Chrome/Edge récent peut traduire les noms, options, descriptions de règles et sorts directement sur ce PC. Le modèle de langue doit être téléchargé une première fois. Les traductions sont conservées et corrigibles ; les prix et caractéristiques ne changent jamais.</p><p class="muted">Traduction automatique : les termes de jeu restent à relire. Le texte original est toujours accessible en survol.</p><div class="row"><button class="primary" data-action="translate-all" ${!missing.length||translating?'disabled':''}>Traduire les ${missing.length} textes restants</button><button class="outline" data-action="export-translations">Exporter le lexique</button></div><p id="translation-progress" role="status">${translating?'Traduction en cours…':''}</p><hr><h3>Corriger un terme</h3><div class="field"><label>Original</label><input id="translation-key" list="translation-suggestions" placeholder="Nom, option ou règle"></div><datalist id="translation-suggestions">${missing.slice(0,500).map(s=>`<option value="${attr(s)}"></option>`).join('')}</datalist><div class="field"><label>Français</label><textarea id="translation-value" placeholder="Traduction française"></textarea></div><div class="footer"><button class="outline" data-action="close">Fermer</button>${translating?'<button class="outline" data-action="stop-translation">Arrêter</button>':''}<button class="primary" data-action="save-translation">Enregistrer</button></div>`,'translations');
+}
+async function translateAll(){
+ if(translating)return;
+ if(!globalThis.Translator){say('Le traducteur local est indisponible. Ouvre cette application dans Chrome ou Edge récent.');return}
+ translating=true;stopTranslation=false;let translator,done=0,failed=0;
+ const missing=translationMissing(),progress=s=>{const p=$('translation-progress');if(p)p.textContent=s;$('source').textContent=s};
+ try{
+  // create() must follow the user click; the runtime requests the language model if needed.
+  translator=await globalThis.Translator.create({sourceLanguage:'en',targetLanguage:'fr',monitor(m){m.addEventListener('downloadprogress',e=>progress('Téléchargement du modèle français : '+Math.round(e.loaded*100)+' %'))}});
+  translationDialog();
+  for(const original of missing){
+   if(stopTranslation)break;
+   if(window.French.known(original,state.translations)){done++;continue}
+   try{const result=(await translator.translate(original)).trim();if(result)state.translations=Object.assign(Object.create(null),state.translations,{[original]:result});else failed++}catch{failed++}
+   done++;if(done%25===0){await save();progress(`Traduction : ${done}/${missing.length} · ${failed} échec(s)`)}
+  }
+  await save();say(`Traduction : ${done-failed} textes traités. ${translationMissing().length} restent à traduire.`);
+ }catch(e){say('Traducteur local non disponible : '+e.message)}
+ finally{translator?.destroy?.();translating=false;render();if(modalMode==='translations')translationDialog()}
+}
 function renderSidebar(){
  $('source').textContent=sourceText();
- document.querySelector('[data-action="sync"]').disabled=busy;
+ document.querySelector('[data-action="sync"]').disabled=busy; const lang=document.querySelector('[data-action="translations"]'); if(lang){const remaining=translationMissing().length;lang.textContent=remaining?'✎ Français : '+remaining+' à traduire':'✎ Catalogue en français';}
  $('lists').innerHTML=state.armies.length?state.armies.map(a=>{const s=F.summarize(a);return `<button class="litem ${a.id===current?'active':''}" data-action="select-army" data-id="${attr(a.id)}"><span>${esc(a.name)}</span><small>${esc(a.player? a.player+' · ':'')}${s.total} / ${a.budget} pts · ${s.models} fig.</small></button>`}).join(''):'<p class="muted">Aucune armée enregistrée.</p>';
 }
 function stats(u){return `<b>${u.size} fig.</b><b>Q ${u.quality}+</b><b>D ${u.defense}+</b>`}
@@ -37,10 +62,10 @@ function render(){
  if(!a){main.innerHTML=`<div class="intro empty"><div class="crest">⚔</div><h2>Compose ta première armée</h2><p>Choisis tes factions, recrute des figurines, équipe-les et imprime ta feuille de bataille.</p>${!state.catalog.books.length?'<p>Commence par télécharger les livres d’armée officiels ou importe un livre JSON. Les données resteront sur ce PC.</p><button class="primary" data-action="sync">Télécharger les armées officielles</button> ':''}<button class="${state.catalog.books.length?'primary':'outline'}" data-action="new">＋ Créer une armée</button></div>`;return}
  const s=F.summarize(a),over=s.total>a.budget,n=a.budget>0?Math.min(100,s.total/a.budget*100):0;
  const editor=s.entries.find(x=>x.entry.id===activeEntry),catalogAlerts=a.books.flatMap(b=>(b.alerts??[]).map(alert=>b.name+' : '+alert));
+ const validation=s.validation,issueText=i=>i.unitName?i.message.replace(i.unitName,tr(i.unitName)):i.message;
  main.innerHTML=`<div class="hero-line"><div><input aria-label="Nom de l’armée" class="title-input" id="army-name" value="${attr(a.name)}" maxlength="100"><div class="row"><div class="field"><label for="player">Joueur</label><input id="player" class="player" placeholder="Prénom" value="${attr(a.player)}"></div><div class="field"><label for="budget">Budget</label><input type="number" id="budget" min="1" max="100000" value="${a.budget}"> pts</div></div></div><div class="points"><div class="points-main ${over?'over':''}">${s.total} <small>/ ${a.budget} pts</small></div><div class="progress ${over?'over':''}"><span style="width:${n}%"></span></div><div class="muted">${over?`Dépassement de ${s.total-a.budget} pts`:`${a.budget-s.total} pts disponibles`} · ${s.models} figurines</div></div></div>
  <div class="toolbar"><div class="row"><button class="primary" data-action="factions">＋ Choisir les factions (${a.books.length})</button><button class="outline" data-action="duplicate-army">Dupliquer</button><button class="outline" data-action="export-army">Exporter</button></div><div class="row"><button class="outline" data-action="print">▤ PDF / Imprimer</button><button class="danger small" data-action="delete-army">Supprimer</button></div></div>
- ${over?'<div class="alert">Le budget est dépassé. Retire une unité ou modifie un équipement.</div>':''}
- ${s.warnings.length?`<div class="alert">${s.warnings.length} vérification(s) de configuration requise(s). Détails dans les profils.</div>`:''}
+ <section class="validation ${validation.valid?'valid':'invalid'}"><div class="validation-head"><strong>${validation.valid?(s.entries.length?'✓ Aucune infraction détectée':'Prêt à composer'):'⚠ Armée non conforme'}</strong><span class="muted">Organisation v${F.FORCE_ORG.version}</span></div><div class="limits"><span>Héros <b>${validation.heroes}/${validation.limits.heroes}</b></span><span>Exemplaires identiques <b>max. ${validation.limits.copies}</b></span><span>Coût par unité <b>max. ${validation.limits.unitPoints} pts</b></span>${validation.limits.units!=null?`<span>Unités <b>${s.entries.length}/${validation.limits.units}</b></span>`:''}${validation.limits.tough!=null?`<span>Résistance totale <b>${validation.totalTough}/${validation.limits.tough}</b></span>`:''}</div><div class="row"><label class="check-label"><input id="force-org" type="checkbox" ${validation.enabled?'checked':''}> Appliquer l’organisation des forces</label><label class="check-label"><input id="monsters" type="checkbox" ${validation.monsters?'checked':''}> Monstres et véhicules autorisés</label></div>${validation.issues.length?`<ul class="violations">${validation.issues.map(i=>`<li>${esc(issueText(i))}</li>`).join('')}</ul>`:''}</section>
  ${catalogAlerts.length?`<div class="alert">${catalogAlerts.length} anomalie(s) dans les livres sélectionnés. <button class="outline small" data-action="catalog-alerts">Voir les détails</button></div>`:''}
  <div class="columns"><div class="panel"><div class="panel-head"><h2>Recruter</h2><span id="recruit-count" class="muted"></span></div><div class="chips"><button class="chip ${factionFilter==='all'?'active':''}" data-action="filter-faction" data-id="all">Toutes</button>${a.books.map(b=>`<button class="chip ${factionFilter===bookKey(b)?'active':''}" data-action="filter-faction" data-id="${attr(bookKey(b))}" title="${attr(b.name+' · '+b.version)}">${esc(tr(b.name))}</button>`).join('')}</div><input id="search" class="search" type="search" placeholder="Rechercher une unité…" value="${attr(filter)}"><div id="recruits" class="unit-list"></div></div>
  <div class="panel"><div class="panel-head"><h2>Mon armée</h2><span class="muted">${s.entries.length} unités</span></div>${s.entries.length?s.entries.map(x=>entryHTML(x)).join(''):'<div class="empty"><h3>Ta troupe attend !</h3><p>Ajoute une unité depuis le catalogue.</p></div>'}
@@ -80,15 +105,42 @@ function factionModal(){
 }
 function download(name,obj){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const href=URL.createObjectURL(blob);const link=document.createElement('a');link.href=href;link.download=name.replace(/[<>:"/\\|?*]/g,'_')+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(href),1000)}
 function makePrint(a,format){
- const s=F.summarize(a),entries=s.entries.filter(x=>x.unit);const usedRules=new Set();
- for(const x of entries){for(const r of x.profile.rules)usedRules.add(r);for(const w of x.profile.weapons)for(const r of w.rules)usedRules.add(r)}
- const baseName=r=>String(r).replace(/\(.*\)$/,'').trim();const definitions=[...a.books.flatMap(b=>b.rules??[]),...(state.catalog.commonRules??[])];const glossary=[...usedRules].map(r=>({r,def:definitions.find(d=>d.name===baseName(r)||d.alias===baseName(r))})).filter(x=>x.def?.description);
- const header=`<div class="print-head"><h1>${esc(a.name)}</h1><div class="print-meta"><span>Joueur : ${esc(a.player||'_________________')} · Skirmish</span><strong>${s.total} / ${a.budget} pts · ${s.models} figurines · ${entries.length} unités</strong></div><p>${a.books.map(b=>esc(tr(b.name))+' v'+esc(b.version)).join(' · ')}</p></div>`;
- const table=`<table class="print-table"><thead><tr><th>Unité</th><th>Fig.</th><th>Q / D</th><th>Armes & règles</th><th>Pts</th><th>Activ.</th></tr></thead><tbody>${entries.map(({entry,unit,profile})=>`<tr><td><strong>${esc(entry.alias||tr(unit.name))}</strong>${entry.alias?'<div>'+esc(tr(unit.name))+'</div>':''}${profile.picks.map(p=>`<div>${p.qty>1?p.qty+' × ':''}${esc(tr(p.label))}</div>`).join('')}</td><td>${profile.size}</td><td>${profile.quality}+ / ${profile.defense}+</td><td>${profile.weapons.map(weaponText).join('<br>')}<br>${profile.rules.map(r=>esc(tr(r))).join(', ')}</td><td><b>${profile.cost}</b></td><td>□ □ □ □</td></tr>`).join('')}</tbody></table>`;
- const cards=`<div class="print-cards">${entries.map(({entry,unit,book,profile})=>`<article class="print-card"><h3>${esc(entry.alias||tr(unit.name))} · ${profile.cost} pts</h3><p>${esc(tr(book.name))}${entry.alias?' · '+esc(tr(unit.name)):''}</p><p class="print-stat">${profile.size} fig. · Q ${profile.quality}+ · D ${profile.defense}+</p><p><b>Armes</b></p>${profile.weapons.map(w=>`<p>${weaponText(w)}</p>`).join('')}<p><b>Règles :</b> ${profile.rules.map(r=>esc(tr(r))).join(', ')||'—'}</p>${profile.picks.length?`<p><b>Options :</b> ${profile.picks.map(p=>esc(tr(p.label))+' ('+p.cost+' pts)').join(' ; ')}</p>`:''}<div class="checks">Activations ${[1,2,3,4].map(n=>`<span>${n} <i class="tick"></i></span>`).join('')}</div><div class="checks">Ébranlée <i class="tick"></i> Fatiguée <i class="tick"></i></div><p>Figurines / blessures : ____________________</p>${profile.warnings.length?`<p><b>À vérifier :</b> ${profile.warnings.map(esc).join(' ; ')}</p>`:''}</article>`).join('')}</div>`;
- const rules=format==='cards'&&glossary.length?`<h2>Référence des règles (texte source si non traduit)</h2><div class="glossary">${glossary.map(({r,def})=>`<p><b>${esc(tr(r))}</b> : ${esc(state.translations[def.description]??def.description)}</p>`).join('')}</div>`:'';
- const warnings=s.warnings.length||s.total>a.budget?`<p><b>À contrôler avant la partie :</b> ${s.total>a.budget?'Budget dépassé. ':''}${s.warnings.map(esc).join(' ; ')}</p>`:'';
- $('print-area').innerHTML=`<div class="print-sheet">${header}${warnings}${format==='cards'?cards:table}${rules}<p class="print-foot">Wargame Utilitary · outil indépendant · données importées d’Army Forge · vérification des règles d’organisation non exhaustive.</p></div>`;
+ const s=F.summarize(a),entries=s.entries.filter(x=>x.unit),compact=format==='compact',usedRules=new Map(),groups=new Map();
+ const baseName=r=>String(r).replace(/\s*\([^)]*\)\s*$/,'').trim();
+ const lookupRule=(r,b)=>[...(b.rules??[]),...(state.catalog.commonRules??[])].find(d=>[d.name,d.alias].filter(Boolean).some(n=>n.toLowerCase()===baseName(r).toLowerCase())&&d.description);
+ for(const x of entries){
+  const {book,unit,entry,profile}=x;
+  const key=JSON.stringify([book.id,book.version,unit.id,entry.alias,profile.cost,profile.picks.map(p=>[p.sectionId,p.optionId,p.qty]).sort()]);
+  if(!groups.has(key))groups.set(key,{...x,count:0});groups.get(key).count++;
+  for(const r of [...profile.rules,...profile.weapons.flatMap(w=>w.rules)]){
+   const def=lookupRule(r,book),key=(def?.name??baseName(r))+'|'+(def?.description??'');if(!usedRules.has(key))usedRules.set(key,{r:baseName(r),def});
+  }
+ }
+ const cards=[...groups.values()];
+ const definitions=[...usedRules.values()].sort((x,y)=>tr(x.r).localeCompare(tr(y.r),'fr'));
+ const header=`<header class="battle-header"><div><div class="battle-kicker">AGE OF FANTASY · SKIRMISH</div><h1>${esc(a.name)}</h1><div class="battle-factions">${a.books.map(b=>esc(tr(b.name))+' · v'+esc(b.version)).join(' / ')}</div><div class="battle-meta">${entries.length} unités · ${s.models} figurines${a.player?' · Joueur : '+esc(a.player):''}</div></div><div class="battle-total"><strong>${s.total} PTS</strong><span>Format prévu : ${a.budget} pts</span></div></header>`;
+ const warnings=s.validation.issues.length?`<aside class="battle-warning"><strong>À VÉRIFIER · LISTE NON CONFORME</strong><ul>${s.validation.issues.map(i=>`<li>${esc(i.unitName?i.message.replace(i.unitName,tr(i.unitName)):i.message)}</li>`).join('')}</ul></aside>`:`<aside class="battle-ok">${s.validation.enabled?'Organisation v'+F.FORCE_ORG.version+' : aucune infraction détectée':'Organisation des forces désactivée'}${s.validation.monsters?' · Monstres autorisés':''}</aside>`;
+ const stat=(name,value)=>`<div><span>${name}</span><strong>${value}</strong></div>`;
+ const wounds=(profile,count)=>{
+  const tough=profile.toughness??F.toughness(profile.rules),rows=[];
+  // Une ligne par figurine, y compris lorsque plusieurs unités identiques sont regroupées.
+  for(let n=0;n<count;n++)for(let m=0;m<profile.size;m++){
+   const label=count>1&&profile.size>1?`${n+1}.${m+1}`:count*profile.size>1?String(n*profile.size+m+1):'';
+   rows.push(`<div class="wound-row">${label?`<span>${label}</span>`:''}<div class="wound-cells">${Array.from({length:tough},()=>'<i class="wound-box"></i>').join('')}</div></div>`)
+  }return `<div class="wound-label">BLESSURES · ${tough} / figurine</div>${rows.join('')}`
+ };
+ function weaponTable(profile){return `<table class="battle-weapons"><thead><tr><th>ARME</th><th>PORTÉE</th><th>ATT.</th><th>PA</th><th>RÈGLE</th></tr></thead><tbody>${profile.weapons.map(w=>{
+  const ap=w.rules.find(r=>/^AP\(/i.test(r)),others=w.rules.filter(r=>!/^AP\(/i.test(r));return `<tr><td>${w.count>1?w.count+' × ':''}${esc(tr(w.name))}</td><td>${w.range&&Number(w.range)!==0?esc(String(w.range).replace(/["”]$/,'')+'"'):'—'}</td><td>A${esc(w.attacks)}</td><td>${ap?esc(ap.match(/\((.*?)\)/)?.[1]??'—'):'—'}</td><td>${others.map(r=>esc(tr(r))).join(', ')||'—'}</td></tr>`
+ }).join('')}</tbody></table>`}
+ const cardsHtml=`<div class="battle-cards ${compact?'battle-compact':'battle-detailed'}">${cards.map(({entry,unit,book,profile,count})=>{
+  const rules=profile.rules.filter(r=>F.baseRule(r)!=='tough');const name=entry.alias||tr(unit.name);
+  return `<article class="battle-card"><div class="battle-card-top"><div><h3>${count>1?count+' × ':''}${esc(name)}</h3><small>${esc(tr(book.name))} · ${profile.size} fig./unité</small></div><div class="battle-price"><strong>${profile.cost} pts${count>1?'/u.':''}</strong>${count>1?`<small>${profile.cost*count} pts total</small>`:''}</div></div><div class="battle-stats">${stat('QUALITÉ',profile.quality+'+')}${stat('DÉFENSE',profile.defense+'+')}${stat('RÉSISTANCE',profile.toughness)}</div><div class="battle-rules">${rules.map(r=>esc(tr(r))).join(' · ')||'Aucune règle spéciale'}</div>${weaponTable(profile)}${profile.items.length?`<p class="battle-equipment"><b>Équipement :</b> ${profile.items.map(i=>esc(tr(i.name))).join(' · ')}</p>`:''}${!compact&&profile.picks.length?`<p class="battle-equipment"><b>Options :</b> ${profile.picks.map(p=>esc(tr(p.label))+' ('+p.cost+' pts)').join(' · ')}</p>`:''}${wounds(profile,count)}${!compact?`<div class="battle-turns">${Array.from({length:count},(_,i)=>`<div>${count>1?'Unité '+(i+1)+' · ':''} Tours ${[1,2,3,4].map(n=>`${n}<i class="wound-box"></i>`).join(' ')} · Ébranlée <i class="wound-box"></i> · Fatiguée <i class="wound-box"></i></div>`).join('')}</div>`:''}</article>`
+ }).join('')}</div>`;
+ const glossary=definitions.length?`<section class="battle-glossary"><h2>RÈGLES SPÉCIALES</h2><div class="battle-defs">${definitions.map(({r,def})=>`<div class="battle-def"><b>${esc(tr(r))}</b><p>${def?.description?esc(tr(def.description)):'Description non disponible dans le catalogue.'}${def?.description&&!window.French.known(def.description,state.translations)?' <em>[Traduction à compléter]</em>':''}</p></div>`).join('')}</div></section>`:'';
+ const casterBooks=[...new Set(entries.filter(x=>F.hasRule(x.profile.rules,'Caster')).map(x=>x.book))];
+ const spells=casterBooks.flatMap(b=>(b.spells??[]).map(sp=>({b,sp})));
+ const spellHtml=spells.length?`<section class="battle-glossary"><h2>SORTS</h2><div class="battle-defs">${spells.map(({b,sp})=>`<div class="battle-def"><b>${esc(tr(sp.name))} ${sp.threshold!=null?'('+esc(sp.threshold)+')':''}</b><p>${esc(tr(sp.effect))}</p></div>`).join('')}</div></section>`:'';
+ $('print-area').innerHTML=`<div class="print-sheet battle-sheet">${header}${warnings}${cardsHtml}${glossary}${spellHtml}<footer class="battle-foot">Wargame Utilitary · Traduction non officielle · Source : Army Forge · Attaques par arme, une case par blessure subie</footer></div>`;
 }
 async function sync(){
  if(busy)return;hideModal();busy=true;renderSidebar();say('Téléchargement du catalogue officiel en cours…');
@@ -99,7 +151,7 @@ document.addEventListener('click',async event=>{
  try{
  switch(action){
  case 'sync':await sync();break;
- case 'new':showModal(`<h2>Nouvelle armée</h2><div class="field"><label for="new-name">Nom</label><input id="new-name" value="Nouvelle armée"></div><div class="field"><label for="new-player">Joueur</label><input id="new-player" placeholder="Prénom"></div><div class="field"><label for="new-budget">Budget</label><select class="select" id="new-budget"><option>300</option><option selected>600</option><option>450</option><option>750</option><option>1000</option></select> pts</div>${modalFooter('Créer','create-army')}`);$('new-name').focus();$('new-name').select();break;
+ case 'new':showModal(`<h2>Nouvelle armée</h2><div class="field"><label for="new-name">Nom</label><input id="new-name" value="Nouvelle armée"></div><div class="field"><label for="new-player">Joueur</label><input id="new-player" placeholder="Prénom"></div><div class="field"><label for="new-budget">Budget</label><select class="select" id="new-budget"><option selected>300</option><option>600</option><option>450</option><option>750</option><option>1000</option></select> pts</div>${modalFooter('Créer','create-army')}`);$('new-name').focus();$('new-name').select();break;
  case 'create-army':{const b=F.newArmy($('new-name').value.trim()||'Nouvelle armée',Number($('new-budget').value));b.player=$('new-player').value.trim();state.armies.push(b);current=b.id;activeEntry=null;filter='';factionFilter='all';hideModal();render();markSave();factionModal();break}
  case 'select-army':current=id;activeEntry=null;filter='';factionFilter='all';render();break;
  case 'factions':factionModal();break;
@@ -116,9 +168,12 @@ document.addEventListener('click',async event=>{
  case 'confirm-delete':state.armies=state.armies.filter(x=>x.id!==current);current=state.armies[0]?.id??null;activeEntry=null;hideModal();render();markSave();break;
  case 'export-army':download(a.name,{type:'wargame-utilitary-list',version:1,army:a});break;
  case 'import-army':case 'import-catalog':importType=action;hideModal();$('file').multiple=action==='import-catalog';$('file').value='';$('file').click();break;
- case 'translations':showModal(`<h2>Traductions personnalisées</h2><p>Saisis le nom ou texte original et son équivalent français. La traduction sera utilisée dans toutes les armées, sans modifier les données sources.</p><div class="field"><label>Original</label><input id="translation-key" placeholder="Ex. Iron Master"></div><div class="field"><label>Français</label><input id="translation-value" placeholder="Ex. Maître de fer"></div><div class="footer"><button class="outline" data-action="close">Fermer</button><button class="primary" data-action="save-translation">Enregistrer</button></div>${Object.entries(state.translations).length?`<h3>Traductions enregistrées</h3>${Object.entries(state.translations).map(([k,v])=>`<p>${esc(k)} → ${esc(v)}</p>`).join('')}`:''}`);break;
+ case 'translations':translationDialog();break;
+ case 'translate-all':await translateAll();break;
+ case 'stop-translation':stopTranslation=true;say('Arrêt demandé. Les traductions déjà effectuées sont conservées.');break;
+ case 'export-translations':download('Lexique-Wargame-FR',state.translations);break;
  case 'save-translation':{const k=$('translation-key').value.trim(),v=$('translation-value').value.trim();if(k&&v){state.translations=Object.assign(Object.create(null),state.translations,{[k]:v});markSave();hideModal();render();say('Traduction enregistrée.')}break}
- case 'print':if(!a.units.length){say('Ajoute une unité avant d’imprimer.');break}showModal(`<h2>Imprimer ma feuille de bataille</h2><p>Choisis le format A4.</p><div class="faction-grid"><label><input type="radio" name="format" value="compact" checked><div><strong>Liste compacte</strong><small>Statistiques, armes, règles, points et activations.</small></div></label><label><input type="radio" name="format" value="cards"><div><strong>Fiches par unité</strong><small>Cases de suivi et référence des règles disponibles.</small></div></label></div>${modalFooter('Créer le PDF','generate-pdf')}`);break;
+ case 'print':if(!a.units.length){say('Ajoute une unité avant d’imprimer.');break}showModal(`<h2>Imprimer ma feuille de bataille</h2><p>Choisis le format A4.</p><div class="faction-grid"><label><input type="radio" name="format" value="compact" checked><div><strong>Liste compacte</strong><small>Deux colonnes, unités identiques regroupées, cases de blessures et règles.</small></div></label><label><input type="radio" name="format" value="cards"><div><strong>Fiches par unité</strong><small>Cartes détaillées avec options, activations, états, blessures et règles.</small></div></label></div>${modalFooter('Créer le PDF','generate-pdf')}`);break;
  case 'generate-pdf':{const format=document.querySelector('[name="format"]:checked').value;hideModal();makePrint(a,format);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const ok=await api.pdf(a.name+' - '+(format==='cards'?'fiches':'liste'));if(ok)say('PDF enregistré.');break}
  case 'close':hideModal();break;
  }
@@ -127,7 +182,9 @@ document.addEventListener('click',async event=>{
 document.addEventListener('input',event=>{const a=army(),t=event.target;if(t.id==='search'){filter=t.value;renderRecruits();return}if(!a)return;if(t.id==='army-name'){a.name=t.value;renderSidebar();markSave()}if(t.id==='player'){a.player=t.value;renderSidebar();markSave()}if(t.id==='alias'){const e=a.units.find(x=>x.id===activeEntry);if(e){e.alias=t.value;markSave()}}});
 document.addEventListener('change',event=>{
  const a=army(),t=event.target;if(!a)return;
- if(t.id==='budget'){a.budget=Math.max(1,Math.min(100000,Number(t.value)||600));render();markSave()}
+ if(t.id==='budget'){a.budget=Math.max(1,Math.min(100000,Number(t.value)||300));render();markSave()}
+ if(t.id==='force-org'){a.forceOrg=t.checked;render();markSave()}
+ if(t.id==='monsters'){a.monsters=t.checked;render();markSave()}
  if(t.id==='alias'){render();markSave()}
  if(t.dataset.section){const e=a.units.find(x=>x.id===activeEntry),{unit}=F.getUnit(a,e);try{e.selections=F.changeSelection(unit,e.selections,t.dataset.section,t.dataset.option,t.type==='checkbox'?Number(t.checked):Number(t.value));markSave()}catch(err){say(err.message)}render()}
 });

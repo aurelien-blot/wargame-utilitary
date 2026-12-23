@@ -144,7 +144,7 @@ function makePrint(a,format){
 }
 async function sync(){
  if(busy)return;hideModal();busy=true;renderSidebar();say('Téléchargement du catalogue officiel en cours…');
- try{state.catalog=await api.sync();say(`${state.catalog.books.length} livres téléchargés.`);render();if(army()&&!army().books.length)factionModal()}catch(e){say('Synchronisation impossible. Le catalogue local est conservé.');showModal(`<h2>Téléchargement impossible</h2><p>${esc(e.message)}</p><p>Tu peux réessayer quand Internet est disponible, ou importer un livre JSON.</p><div class="footer"><button class="outline" data-action="close">Fermer</button><button class="primary" data-action="import-catalog">Importer un livre</button></div>`)}finally{busy=false;renderSidebar()}
+ try{state.catalog=await api.sync();for(const a of state.armies)for(const b of a.books){const latest=state.catalog.books.find(x=>bookKey(x)===bookKey(b));if(latest)b.spells=F.clone(latest.spells??[])}await save();say(`${state.catalog.books.length} livres téléchargés.`);render();if(army()&&!army().books.length)factionModal()}catch(e){say('Synchronisation impossible. Le catalogue local est conservé.');showModal(`<h2>Téléchargement impossible</h2><p>${esc(e.message)}</p><p>Tu peux réessayer quand Internet est disponible, ou importer un livre JSON.</p><div class="footer"><button class="outline" data-action="close">Fermer</button><button class="primary" data-action="import-catalog">Importer un livre</button></div>`)}finally{busy=false;renderSidebar()}
 }
 document.addEventListener('click',async event=>{
  const el=event.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,a=army(),id=el.dataset.id;

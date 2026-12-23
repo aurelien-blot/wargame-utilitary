@@ -37,7 +37,7 @@ function normalizeBook(raw){
   }
   return {id:unitId,name:String(u.name),genericName:u.genericName??null,base,size:Number(u.size),quality:Number(u.quality),defense:Number(u.defense),weapons:arr(u.weapons??u.loadout).map(weapon),items:arr(u.items).map(gain),rules:arr(u.rules).map(ruleName),sections,bases:u.bases??null,valid:u.valid!==false&&!u.hasBalanceInvalid};
  });
- return {id,name:String(raw.name??raw.factionName??id),version:String(raw.versionString??raw.version??'non indiquée'),importedAt:new Date().toISOString(),official:raw.official===true,source:'Army Forge',units,empty:units.length===0,alerts,spells:arr(raw.spells).map(s=>({name:s.name,threshold:s.threshold??s.cost??null,effect:s.effect??s.description??''})),rules:[...arr(raw.specialRules),...arr(raw.customRules)].map(r=>({name:r.name,description:r.description??'',alias:r.originalName??null}))};
+ return {id,name:String(raw.name??raw.factionName??id),version:String(raw.versionString??raw.version??'non indiquée'),importedAt:new Date().toISOString(),official:raw.official===true,source:'Army Forge',units,empty:units.length===0,alerts,spells:arr(raw.spells).map(s=>({name:s.name,threshold:s.threshold??null,effect:typeof s.effectSkirmish==='string'&&s.effectSkirmish.trim()?s.effectSkirmish:s.effect??s.description??''})),rules:[...arr(raw.specialRules),...arr(raw.customRules)].map(r=>({name:r.name,description:r.description??'',alias:r.originalName??null}))};
 }
 const normalized=s=>String(s).toLowerCase().trim().replace(/^\d+\s*x\s*/,'').replace(/[^a-z0-9 ]/g,'');
 function forms(s){const n=normalized(s);return new Set([n,n.replace(/s$/,''),n.replace(/es$/,''),n.replace(/ies$/,'y'),n.replace(/ves$/,'f'),n.replace(/ves$/,'fe'),n.replace(/\bteeth$/,'tooth'),n.replace(/\bfeet$/,'foot'),n.replace(/\bstaves$/,'staff')])}
@@ -123,14 +123,13 @@ function compile(unit,selections={}){
  const activeItems=items.filter(i=>i.count>0);
  function statEffect(g,n,baseItem=false){
   const name=baseRule(g.name??g.label),value=number(g.rating)??number(String(g.label??'').match(/\(([+\-]?\d+)\)/)?.[1]);
-  // Le profil brut contient déjà son équipement de base. Ne pas doubler un bonus
-  // Tough déjà présent sur le profil ; Defense(X) est une valeur d'armure.
+  // Les statistiques brutes et les gains d'équipement sont distincts dans la
+  // source : Defense(X) fixe une valeur d'armure et Tough(X) ajoute des blessures.
   if(name==='defense'&&value!==null&&value>=2&&value<=6){
    for(const m of modelStats.slice(0,Math.min(n,unit.size)))m.defense=Math.min(m.defense,value);
    return;
   }
   if(name==='tough'&&value!==null&&value>0){
-   if(baseItem&&unit.rules.some(r=>baseRule(r)==='tough'&&toughness([r])===value))return;
    for(const m of modelStats.slice(0,Math.min(n,unit.size))){m.toughness=(m.hasTough?m.toughness:0)+value;m.hasTough=true}
    return;
   }

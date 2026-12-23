@@ -56,3 +56,8 @@ test('une monture ajoute sa Résistance et une armure améliore la Défense sans
  const b=F.normalizeBook(raw),u=b.units[0];let p=F.compile(u,{m:{mount:1}});assert.equal(p.cost,100);assert.equal(p.defense,3);assert.equal(p.toughness,18);assert.equal(p.totalTough,18);assert.ok(p.rules.includes('Tough(18)'));assert.ok(!p.rules.includes('Tough(9)'));
  p=F.compile(u,{});assert.equal(p.defense,5);assert.equal(p.toughness,9);
 });
+
+test('résistance de monture intégrée au profil de base et sort spécifique à Skirmish',()=>{
+ const raw={uid:'base-mounted',gameSystemId:5,name:'Fictif',units:[{id:'h',name:'Chef monté fictif',size:1,cost:100,quality:4,defense:5,rules:['Hero','Tough(9)'],weapons:[],items:[{type:'ArmyBookItem',name:'Monture fictive',content:[{type:'ArmyBookRule',name:'Tough',rating:9},{type:'ArmyBookRule',name:'Defense',rating:4}]}],upgrades:[]}],upgradePackages:[],spells:[{name:'Sort fictif',cost:18,threshold:2,effect:'Effet grand jeu',effectSkirmish:'Effet escarmouche'}]};
+ const b=F.normalizeBook(raw);const p=F.compile(b.units[0],{});assert.equal(p.toughness,18);assert.equal(p.defense,4);assert.equal(p.cost,100);assert.equal(b.spells[0].threshold,2);assert.equal(b.spells[0].effect,'Effet escarmouche');
+});
